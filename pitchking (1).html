@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PitchKing — EPL Fantasy Battles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Lato:wght@300;400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0e1117;
+  --bg2:      #13181f;
+  --bg3:      #181e27;
+  --surface:  #1c2330;
+  --surface2: #212b3a;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.12);
+  --border3:  rgba(255,255,255,0.18);
+  --text:     #e8ecf0;
+  --text2:    #8d9aaa;
+  --text3:    #5a6677;
+  --accent:   #c8a84b;
+  --accent2:  #a8883b;
+  --accent3:  #e8c87a;
+  --emerald:  #2eb87a;
+  --emerald2: #1a8a58;
+  --crimson:  #c94040;
+  --sky:      #4a9fd4;
+  --display:  'Barlow Condensed', sans-serif;
+  --body:     'Lato', sans-serif;
+  --mono:     'IBM Plex Mono', monospace;
+  --r:        10px;
+  --r2:       6px;
+  --shadow:   0 4px 24px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+html,body{height:100%;font-family:var(--body);background:var(--bg);color:var(--text);overflow:hidden;font-size:14px}
+
+/* Subtle grid texture */
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+
+#app{display:flex;height:100vh;position:relative;z-index:1}
+
+/* ── SIDEBAR ── */
+aside {
+  width:220px;background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;
+}
+.logo-wrap{padding:20px 18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.logo-text{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:1.5px;color:var(--accent);line-height:1}
+.logo-sub{font-size:9px;color:var(--text3);letter-spacing:2.5px;text-transform:uppercase;margin-top:1px;font-weight:400}
+
+.user-block{margin:12px 10px 8px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:12px;display:flex;align-items:center;gap:10px}
+.ua{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2eb87a,#1a5a3a);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;font-family:var(--body)}
+.un{font-size:13px;font-weight:700;color:var(--text);line-height:1.2}
+.ub{font-size:11px;color:var(--accent);font-family:var(--mono);margin-top:2px}
+.ur{font-size:9px;color:var(--text3);margin-top:1px;letter-spacing:.3px}
+
+nav{padding:8px 8px;flex:1;overflow-y:auto}
+nav::-webkit-scrollbar{width:3px}
+nav::-webkit-scrollbar-thumb{background:var(--border2)}
+.nl{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--text3);padding:14px 8px 5px;display:block;font-weight:700}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r2);cursor:pointer;font-size:13px;font-weight:400;color:var(--text2);border:1px solid transparent;margin-bottom:1px;transition:all .14s;user-select:none}
+.ni:hover{background:var(--surface);color:var(--text)}
+.ni.on{background:var(--surface2);color:var(--accent);border-color:rgba(200,168,75,0.15);font-weight:700}
+.ni-ic{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.ni-badge{margin-left:auto;background:var(--crimson);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px}
+.ni-live{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 6px var(--emerald);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.sw{margin:8px 10px 10px;background:var(--surface);border:1px solid rgba(46,184,122,0.18);border-radius:var(--r);padding:14px}
+.sw-l{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--emerald);opacity:.7;margin-bottom:5px}
+.sw-amt{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--emerald)}
+.sw-btns{display:flex;gap:6px;margin-top:10px}
+.sw-btn{flex:1;padding:6px 4px;border-radius:5px;border:1px solid rgba(46,184,122,0.22);background:transparent;color:var(--emerald);font-size:11px;cursor:pointer;font-family:var(--body);font-weight:700;transition:all .13s;letter-spacing:.3px}
+.sw-btn:hover{background:rgba(46,184,122,0.1)}
+
+/* ── MAIN ── */
+main{flex:1;overflow-y:auto;display:flex;flex-direction:column;background:var(--bg)}
+main::-webkit-scrollbar{width:5px}
+main::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+.topbar{padding:14px 26px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);background:rgba(14,17,23,0.95);backdrop-filter:blur(12px);flex-shrink:0;position:sticky;top:0;z-index:100}
+.page-title{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:1px;flex:1;color:var(--text)}
+.tb-btn{padding:8px 15px;border-radius:var(--r2);border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;font-family:var(--body);font-weight:700;transition:all .14s;display:inline-flex;align-items:center;gap:6px;letter-spacing:.3px}
+.tb-btn:hover{background:var(--surface);color:var(--text);border-color:var(--border3)}
+.tb-btn.gold{background:var(--accent);color:#0e1117;border-color:var(--accent);font-weight:800}
+.tb-btn.gold:hover{background:var(--accent3);border-color:var(--accent3)}
+
+/* ── PAGES ── */
+.page{display:none;padding:22px 26px;flex:1}
+.page.on{display:block}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gauto{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.card2{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:16px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ct{font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:.5px;color:var(--text)}
+
+/* ── STAT CARDS ── */
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--stat-line,var(--accent))}
+.stat-l{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;font-weight:700}
+.stat-v{font-family:var(--mono);font-size:22px;font-weight:500;color:var(--stat-col,var(--accent))}
+.stat-s{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* ── SECTION HEADING ── */
+.sh{font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:.5px;color:var(--text);margin-bottom:4px}
+.ss{font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.5}
+
+/* ── MATCH CARDS ── */
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.mc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mc-accent,var(--border2));border-radius:3px 0 0 3px}
+.mc:hover{border-color:var(--border3);box-shadow:var(--shadow);transform:translateY(-1px)}
+.mc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mc-vs{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:8px;margin-bottom:12px}
+.mc-team{text-align:center}
+.mc-logo{width:38px;height:38px;border-radius:50%;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid rgba(255,255,255,0.1)}
+.mc-tn{font-size:11px;font-weight:700;color:var(--text);letter-spacing:.3px}
+.mc-pl{font-size:10px;color:var(--text2);margin-top:1px}
+.mc-vl{font-family:var(--display);font-size:18px;color:var(--text3);text-align:center;font-weight:700}
+.mc-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border)}
+.mc-pool{font-family:var(--mono);color:var(--accent);font-size:12px;font-weight:500}
+
+/* ── STATUS CHIPS ── */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.ch-live{background:rgba(201,64,64,0.12);color:#e07070;border:1px solid rgba(201,64,64,0.25)}
+.ch-open{background:rgba(46,184,122,0.1);color:var(--emerald);border:1px solid rgba(46,184,122,0.22)}
+.ch-done{background:rgba(255,255,255,0.04);color:var(--text3);border:1px solid var(--border)}
+.ch-epl{background:rgba(56,0,115,0.3);color:#b48fe0;border:1px solid rgba(150,80,200,0.25)}
+.ch-ucl{background:rgba(0,40,100,0.4);color:#80aaee;border:1px solid rgba(60,100,200,0.25)}
+.dot-live{width:5px;height:5px;border-radius:50%;background:#e07070;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+
+/* ── BUTTONS ── */
+.btn{padding:9px 18px;border-radius:var(--r2);border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--body);transition:all .14s;display:inline-flex;align-items:center;gap:6px;letter-spacing:.3px}
+.btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border3)}
+.btn.gold{background:var(--accent);color:#0e1117;border-color:var(--accent)}
+.btn.gold:hover{background:var(--accent3)}
+.btn.green{background:rgba(46,184,122,0.12);color:var(--emerald);border-color:rgba(46,184,122,0.25)}
+.btn.green:hover{background:rgba(46,184,122,0.2)}
+.btn.red{background:rgba(201,64,64,0.1);color:#e07070;border-color:rgba(201,64,64,0.22)}
+.btn.red:hover{background:rgba(201,64,64,0.18)}
+.btn.full{width:100%;justify-content:center}
+.btn.sm{padding:6px 12px;font-size:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── INPUT ── */
+.inp{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:9px 13px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;transition:border-color .14s}
+.inp:focus{border-color:var(--accent)}
+.inp-l{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;display:block;font-weight:700}
+.inp-g{margin-bottom:14px}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:3px;background:var(--bg3);border-radius:var(--r2);padding:3px;border:1px solid var(--border);margin-bottom:16px}
+.tab{flex:1;padding:7px;border-radius:5px;border:none;background:transparent;color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;font-family:var(--body);transition:all .14s;letter-spacing:.3px}
+.tab.on{background:var(--surface2);color:var(--text)}
+
+/* ── DIVIDER ── */
+.div{height:1px;background:var(--border);margin:16px 0}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border);font-weight:700}
+.tbl td{padding:10px 12px;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.03);color:var(--text2)}
+.tbl tr:hover td{background:rgba(255,255,255,0.015)}
+.tbl tr:last-child td{border-bottom:none}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:13px 18px;font-size:12px;font-weight:700;z-index:3000;transform:translateY(60px);opacity:0;transition:all .25s;max-width:300px;pointer-events:none;letter-spacing:.2px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{border-color:rgba(46,184,122,.3);color:var(--emerald)}
+.toast.err{border-color:rgba(201,64,64,.3);color:#e07070}
+.toast.info{border-color:rgba(200,168,75,.3);color:var(--accent)}
+
+/* ── MODAL ── */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px}
+.ov.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:min(560px,94vw);max-height:85vh;overflow-y:auto}
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-thumb{background:var(--border2)}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mt{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:.5px}
+.mx{width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.mx:hover{background:var(--surface);color:var(--text)}
+
+/* ── TOGGLE ── */
+.tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.tog-t{width:36px;height:20px;border-radius:10px;background:var(--border2);position:relative;transition:background .2s;flex-shrink:0}
+.tog-t.on{background:var(--emerald)}
+.tog-t .tog-k{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .18s}
+.tog-t.on .tog-k{transform:translateX(16px)}
+
+/* ── SQUAD BUILDER ── */
+.team-pill{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .14s}
+.team-pill:hover{border-color:var(--border3);background:var(--surface2)}
+.team-pill.sel{border-color:var(--accent);background:rgba(200,168,75,0.06)}
+.tp-logo{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.tp-name{font-size:12px;font-weight:700;color:var(--text)}
+.tp-league{font-size:10px;color:var(--text3)}
+
+/* ── PLAYER ROWS ── */
+.pr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r2);border:1px solid var(--border);background:var(--bg3);transition:all .12s;margin-bottom:4px}
+.pr:hover{border-color:var(--border2);background:var(--surface)}
+.pr.start{border-color:rgba(46,184,122,0.3);background:rgba(46,184,122,0.04)}
+.pr.bench{border-color:rgba(200,168,75,0.25);background:rgba(200,168,75,0.04)}
+.pr-num{font-family:var(--mono);font-size:10px;color:var(--text3);width:20px;text-align:right;flex-shrink:0}
+.pr-pos{width:28px;height:28px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;letter-spacing:.3px}
+.pos-gk{background:rgba(74,159,212,0.15);color:var(--sky)}
+.pos-cb{background:rgba(46,184,122,0.12);color:var(--emerald)}
+.pos-lb{background:rgba(46,184,122,0.12);color:var(--emerald)}
+.pos-rb{background:rgba(46,184,122,0.12);color:var(--emerald)}
+.pos-cm{background:rgba(200,168,75,0.12);color:var(--accent)}
+.pos-am{background:rgba(200,168,75,0.12);color:var(--accent)}
+.pos-dm{background:rgba(200,168,75,0.12);color:var(--accent)}
+.pos-lw{background:rgba(201,64,64,0.12);color:#e07070}
+.pos-rw{background:rgba(201,64,64,0.12);color:#e07070}
+.pos-st{background:rgba(201,64,64,0.15);color:#e07070}
+.pr-info{flex:1;min-width:0}
+.pr-name{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-nat{font-size:10px;color:var(--text3)}
+.pr-rat{font-family:var(--mono);font-size:13px;font-weight:500}
+.rat-hi{color:var(--emerald)}.rat-md{color:var(--accent)}.rat-lo{color:#e07070}
+.pr-btns{display:flex;gap:4px;flex-shrink:0}
+.pr-btn{padding:4px 8px;border-radius:4px;border:1px solid var(--border2);background:transparent;font-size:9px;font-weight:700;cursor:pointer;font-family:var(--body);transition:all .12s;letter-spacing:.3px}
+.pr-btn.start-btn{color:var(--emerald);border-color:rgba(46,184,122,0.25)}
+.pr-btn.start-btn:hover,.pr-btn.start-btn.on{background:rgba(46,184,122,0.12)}
+.pr-btn.bench-btn{color:var(--accent);border-color:rgba(200,168,75,0.22)}
+.pr-btn.bench-btn:hover,.pr-btn.bench-btn.on{background:rgba(200,168,75,0.1)}
+
+/* ── PITCH VIZ ── */
+.pitch{background:linear-gradient(180deg,#0f2a15 0%,#122e17 50%,#0f2a15 100%);border:1px solid rgba(255,255,255,0.06);border-radius:var(--r);position:relative;overflow:hidden;padding:16px 10px}
+.pitch::before{content:'';position:absolute;top:50%;left:5%;right:5%;height:1px;background:rgba(255,255,255,0.06)}
+.pitch::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;border:1px solid rgba(255,255,255,0.06)}
+.pitch-row{display:flex;justify-content:center;gap:10px;margin:4px 0;position:relative;z-index:1}
+.ps{width:52px;height:56px;border-radius:8px;border:1px dashed rgba(255,255,255,0.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:all .14s}
+.ps:hover{border-color:rgba(200,168,75,0.4);background:rgba(200,168,75,0.05)}
+.ps.filled{border-style:solid;border-color:rgba(46,184,122,0.35);background:rgba(46,184,122,0.06)}
+.ps.benched{border-color:rgba(200,168,75,0.3);background:rgba(200,168,75,0.05)}
+.ps-ico{font-size:10px;color:var(--text3)}
+.ps-nm{font-size:7px;color:var(--text2);text-align:center;max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;font-weight:700;letter-spacing:.2px}
+
+/* ── WALLET ── */
+.w-hero{background:var(--surface);border:1px solid rgba(46,184,122,0.16);border-radius:var(--r);padding:24px;position:relative;overflow:hidden;margin-bottom:16px}
+.w-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--emerald2),var(--emerald))}
+.w-hero::after{content:'';position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(46,184,122,0.07),transparent 70%);pointer-events:none}
+.wl{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--emerald);opacity:.7;margin-bottom:6px;font-weight:700}
+.wa{font-family:var(--mono);font-size:36px;font-weight:500;color:var(--emerald);line-height:1}
+
+/* ── REF ── */
+.ref-hero{background:var(--surface);border:1px solid rgba(200,168,75,0.15);border-radius:var(--r);padding:24px;position:relative;overflow:hidden;margin-bottom:16px}
+.ref-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.ref-code{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--accent);background:rgba(200,168,75,0.07);padding:10px 16px;border-radius:var(--r2);border:1px solid rgba(200,168,75,0.18);display:inline-block;margin:10px 0;letter-spacing:3px}
+.ref-link{font-family:var(--mono);font-size:10px;color:var(--text3);background:var(--bg3);padding:8px 12px;border-radius:var(--r2);border:1px solid var(--border);word-break:break-all;margin:8px 0 14px}
+
+/* ── LIVE TV ── */
+.tv-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .18s}
+.tv-card:hover{border-color:var(--border3);transform:translateY(-2px);box-shadow:var(--shadow)}
+.tv-thumb{background:var(--bg3);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.tv-thumb-bg{position:absolute;inset:0;background:linear-gradient(135deg,rgba(20,30,60,0.9),rgba(10,15,30,0.95))}
+.tv-play{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.12);border:2px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;position:relative;z-index:1;transition:all .15s}
+.tv-card:hover .tv-play{background:rgba(200,168,75,0.25);border-color:var(--accent)}
+.tv-play-ico{font-size:16px;margin-left:3px}
+.tv-teams{position:absolute;bottom:10px;left:10px;right:10px;z-index:1;display:flex;align-items:center;justify-content:center;gap:12px}
+.tv-score{font-family:var(--display);font-size:22px;font-weight:800;color:#fff;letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.tv-body{padding:12px 14px}
+.tv-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px}
+.tv-meta{font-size:10px;color:var(--text3);display:flex;align-items:center;gap:8px}
+
+/* ── LB ── */
+.lb-row{display:grid;grid-template-columns:28px 1fr 90px 78px 56px;gap:10px;align-items:center;padding:9px 12px;border-radius:var(--r2);transition:background .1s}
+.lb-row:hover{background:var(--surface2)}
+.lbh{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding-bottom:7px;border-bottom:1px solid var(--border);font-weight:700}
+.lb-rank{font-family:var(--display);font-size:18px;font-weight:700;color:var(--text3)}
+.lb-rank.r1{color:var(--accent)}.lb-rank.r2{color:#aab4be}.lb-rank.r3{color:#b87333}
+.lb-av{display:flex;align-items:center;gap:9px}
+.lba{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.lb-n{font-size:12px;font-weight:700;color:var(--text)}
+.lb-m{font-family:var(--mono);font-size:11px;color:var(--text2)}
+
+/* ── ADMIN ── */
+.a-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden}
+.a-stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--a-line,var(--accent))}
+.a-sv{font-family:var(--display);font-size:30px;font-weight:700;color:var(--accent);line-height:1}
+.a-sl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;font-weight:700}
+.a-ss{font-size:11px;color:var(--emerald);margin-top:4px;font-family:var(--mono)}
+.a-btn{padding:4px 10px;border-radius:5px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:10px;cursor:pointer;font-family:var(--body);transition:all .12s;font-weight:700;letter-spacing:.2px}
+.a-btn:hover{background:var(--surface2);color:var(--text)}
+.a-btn.ok{border-color:rgba(46,184,122,.28);color:var(--emerald)}
+.a-btn.ok:hover{background:rgba(46,184,122,.1)}
+.a-btn.danger{border-color:rgba(201,64,64,.25);color:#e07070}
+.a-btn.danger:hover{background:rgba(201,64,64,.08)}
+
+
+.odd-card{padding:12px 8px;border-radius:var(--r2);border:1px solid var(--border2);background:var(--bg3);cursor:pointer;text-align:center;transition:all .14s}
+.odd-card:hover{border-color:var(--accent)}
+.odd-card.sel{border-color:var(--accent);background:rgba(200,168,75,0.07)}
+.odd-l{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;font-weight:700}
+.odd-v{font-family:var(--display);font-size:26px;color:var(--accent);font-weight:700;line-height:1;margin-bottom:2px}
+.odd-p{font-size:10px;color:var(--text3);font-family:var(--mono)}
+
+
+.com{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px;height:170px;overflow-y:auto}
+.com::-webkit-scrollbar{width:3px}
+.com::-webkit-scrollbar-thumb{background:var(--border2)}
+.cl{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:11px;display:flex;gap:10px}
+.cm{font-family:var(--mono);color:var(--accent);min-width:28px;font-size:10px;flex-shrink:0;font-weight:500}
+.ct2{color:var(--text2)}.ct2.goal{color:var(--emerald);font-weight:700}
+
+
+.tx-row{display:grid;grid-template-columns:32px 1fr 100px 90px;gap:10px;align-items:center;padding:10px 12px;border-radius:var(--r2);transition:background .1s}
+.tx-row:hover{background:var(--surface2)}
+.tx-ico{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.tx-in{background:rgba(46,184,122,.1);color:var(--emerald);border:1px solid rgba(46,184,122,.18)}
+.tx-out{background:rgba(201,64,64,.08);color:#e07070;border:1px solid rgba(201,64,64,.18)}
+.tx-d{font-size:12px;font-weight:700;color:var(--text)}
+.tx-t{font-size:10px;color:var(--text3)}
+.tx-a{font-family:var(--mono);font-size:12px;font-weight:500}
+.pos-amt{color:var(--emerald)}.neg-amt{color:#e07070}
+.tx-b{font-family:var(--mono);font-size:10px;color:var(--text3)}
+</style>
+
+</style>
+</head>
+<body>
+<div id="app">
+<!-- SIDEBAR -->
+<aside>
+  <div class="logo-wrap">
+    <div class="logo-icon">⚽</div>
+    <div><div class="logo-text">PITCHKING</div><div class="logo-sub">Fantasy Battles</div></div>
+  </div>
+  <div class="user-block">
+    <div class="ua" id="u-av">JK</div>
+    <div><div class="un" id="u-name">James Kariuki</div><div class="ub" id="u-bal">KSh 1,200</div><div class="ur">Ref: JKAR-2847</div></div>
+  </div>
+  <nav>
+    <span class="nl">Play</span>
+    <div class="ni on" onclick="goPage('lobby')"><span class="ni-ic">🏟️</span>Match Lobby<span class="ni-live"></span></div>
+    <div class="ni" onclick="goPage('squad')"><span class="ni-ic">👕</span>Build Squad</div>
+    <div class="ni" onclick="goPage('predict')"><span class="ni-ic">🎯</span>Predictions<span class="ni-badge">3</span></div>
+    <span class="nl">Watch</span>
+    <div class="ni" onclick="goPage('live')"><span class="ni-ic">📺</span>Live Matches</div>
+    <span class="nl">Account</span>
+    <div class="ni" onclick="goPage('wallet')"><span class="ni-ic">💳</span>Wallet</div>
+    <div class="ni" onclick="goPage('referral')"><span class="ni-ic">🔗</span>Referrals</div>
+    <div class="ni" onclick="goPage('leaderboard')"><span class="ni-ic">🏆</span>Leaderboard</div>
+    <span class="nl">Admin</span>
+    <div class="ni" onclick="goPage('admin')"><span class="ni-ic">⚙️</span>Admin Panel</div>
+  </nav>
+  <div class="sw">
+    <div class="sw-l">Available</div>
+    <div class="sw-amt" id="sw-bal">KSh 1,200</div>
+    <div class="sw-btns">
+      <button class="sw-btn" onclick="openMod('dep-mod')">Top Up</button>
+      <button class="sw-btn" onclick="openMod('wd-mod')">Withdraw</button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main>
+  <div class="topbar">
+    <div class="page-title" id="page-title">Match Lobby</div>
+    <button class="tb-btn" onclick="openMod('create-mod')">+ New Match</button>
+    <button class="tb-btn gold" onclick="goPage('squad')">⚔️ Build Squad</button>
+  </div>
+
+  <!-- LOBBY -->
+  <div class="page on" id="page-lobby">
+    <div class="g4" style="margin-bottom:20px">
+      <div class="stat" style="--stat-line:var(--accent);--stat-col:var(--accent)"><div class="stat-l">Balance</div><div class="stat-v" id="s-bal">KSh 1,200</div><div class="stat-s">Available to play</div></div>
+      <div class="stat" style="--stat-line:var(--emerald);--stat-col:var(--emerald)"><div class="stat-l">Matches Won</div><div class="stat-v" id="s-won">7</div><div class="stat-s">of 11 played</div></div>
+      <div class="stat" style="--stat-line:var(--sky);--stat-col:var(--sky)"><div class="stat-l">Total Winnings</div><div class="stat-v" id="s-earn">KSh 3,840</div><div class="stat-s">All time</div></div>
+      <div class="stat" style="--stat-line:var(--crimson);--stat-col:#e07070"><div class="stat-l">Live Now</div><div class="stat-v">3</div><div class="stat-s">Matches active</div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div><div class="sh">Active Matches</div><div class="ss" style="margin-bottom:0">Both players pay KSh 10 entry · Winner receives 80% of total pool</div></div>
+      <button class="btn gold sm" onclick="openMod('create-mod')">+ Create Match</button>
+    </div>
+    <div class="gauto" id="match-list"></div>
+  </div>
+
+  <!-- SQUAD BUILDER -->
+  <div class="page" id="page-squad">
+    <div class="sh">Squad Builder</div>
+    <div class="ss">Select your EPL club → assign players to Starting XI and Bench (max 7)</div>
+    <div style="display:grid;grid-template-columns:260px 1fr 260px;gap:18px;align-items:start">
+      <!-- Team select -->
+      <div>
+        <div class="ct" style="margin-bottom:10px;font-size:13px">1. Choose Club</div>
+        <div id="team-list" style="display:flex;flex-direction:column;gap:5px;max-height:calc(100vh - 260px);overflow-y:auto"></div>
+      </div>
+      <!-- Player list -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div class="ct" style="font-size:13px" id="squad-team-name">Select a club</div>
+          <span id="squad-count" style="font-size:11px;color:var(--text3)">0/11 · 0/7 bench</span>
+        </div>
+        <div class="tabs" style="margin-bottom:10px">
+          <button class="tab on" onclick="filterPos('ALL',this)">All</button>
+          <button class="tab" onclick="filterPos('GK',this)">GK</button>
+          <button class="tab" onclick="filterPos('DEF',this)">DEF</button>
+          <button class="tab" onclick="filterPos('MID',this)">MID</button>
+          <button class="tab" onclick="filterPos('FWD',this)">FWD</button>
+        </div>
+        <div id="player-list" style="max-height:calc(100vh - 320px);overflow-y:auto"></div>
+      </div>
+      <!-- Pitch viz -->
+      <div>
+        <div class="ct" style="margin-bottom:10px;font-size:13px">2. Formation (4-3-3)</div>
+        <div class="pitch" id="pitch-viz"></div>
+        <div style="margin-top:8px;font-size:11px;color:var(--text3)" id="sq-val">Select a club and assign 11 starters.</div>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+          <button class="btn green full" onclick="confirmSquad()">✓ Confirm Squad</button>
+          <button class="btn full sm" onclick="clearSquad()">Clear All</button>
+        </div>
+        <div style="margin-top:12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:10px">
+          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px">Bench</div>
+          <div id="bench-list" style="display:flex;flex-direction:column;gap:4px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREDICTIONS (fan optional) -->
+  <div class="page" id="page-predict">
+    <div class="sh">Match Predictions</div>
+    <div class="ss">Support your favourite player. Predict the outcome — minimum KSh 20. Winnings split 80/20.</div>
+    <div class="gauto" id="predict-matches" style="margin-bottom:20px"></div>
+    <div class="card">
+      <div class="ch"><div class="ct">Your Predictions</div></div>
+      <div class="lb-row lbh"><span>#</span><span>Match</span><span>Pick</span><span>Amount</span><span>Status</span></div>
+      <div id="pred-history"></div>
+    </div>
+  </div>
+
+  <!-- LIVE TV -->
+  <div class="page" id="page-live">
+    <div class="sh">Live Matches</div>
+    <div class="ss">Watch ongoing EPL & UEFA Champions League matches. Streams via official broadcast partners.</div>
+    <div class="tabs" style="margin-bottom:18px">
+      <button class="tab on" onclick="filterTV('all',this)">All Competitions</button>
+      <button class="tab" onclick="filterTV('epl',this)">Premier League</button>
+      <button class="tab" onclick="filterTV('ucl',this)">Champions League</button>
+    </div>
+    <div class="gauto" id="tv-grid"></div>
+    <div style="margin-top:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px">
+      <div class="ch"><div class="ct">About Live Streams</div></div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7">PitchKing links you to official EPL and UEFA broadcast streams. Streams are provided by licensed partners including <strong style="color:var(--text)">SuperSport</strong>, <strong style="color:var(--text)">DStv</strong>, <strong style="color:var(--text)">beIN Sports</strong>, and official league platforms. Availability depends on your region. Some streams may require a valid subscription.</p>
+    </div>
+  </div>
+
+  <!-- WALLET -->
+  <div class="page" id="page-wallet">
+    <div class="w-hero">
+      <div class="wl">Available Balance</div>
+      <div class="wa" id="wh-amt">KSh 1,200</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px;font-family:var(--mono)">Pending: KSh 0</div>
+      <div style="display:flex;gap:10px;margin-top:18px;position:relative;z-index:1">
+        <button class="btn gold" onclick="openMod('dep-mod')">↑ Top Up (M-Pesa)</button>
+        <button class="btn green" onclick="openMod('wd-mod')">↓ Withdraw</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Transaction History</div></div>
+      <div class="tx-row" style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding-bottom:6px;border-bottom:1px solid var(--border);font-weight:700">
+        <span></span><span>Description</span><span>Amount</span><span>Balance</span>
+      </div>
+      <div id="tx-list"></div>
+    </div>
+  </div>
+
+  <!-- REFERRAL -->
+  <div class="page" id="page-referral">
+    <div class="ref-hero">
+      <div class="sh" style="margin-bottom:5px">Your Referral Programme</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6">Earn <strong style="color:var(--accent)">KSh 50</strong> for every friend who joins and plays their first match.</p>
+      <div style="font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:4px">Your Code</div>
+      <div class="ref-code" id="ref-code">JKAR-2847</div>
+      <div style="font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:4px">Share Link</div>
+      <div class="ref-link" id="ref-link">https://pitchking.co.ke/join?ref=JKAR-2847</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm" onclick="copyRef()">📋 Copy Link</button>
+        <button class="btn sm gold" onclick="shareWA()">📲 Share on WhatsApp</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px">
+        <div style="background:rgba(0,0,0,.2);border-radius:var(--r2);padding:12px;text-align:center"><div style="font-family:var(--mono);font-size:18px;font-weight:500;color:var(--emerald)">12</div><div style="font-size:9px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700">Referred</div></div>
+        <div style="background:rgba(0,0,0,.2);border-radius:var(--r2);padding:12px;text-align:center"><div style="font-family:var(--mono);font-size:18px;font-weight:500;color:var(--emerald)">9</div><div style="font-size:9px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700">Active</div></div>
+        <div style="background:rgba(0,0,0,.2);border-radius:var(--r2);padding:12px;text-align:center"><div style="font-family:var(--mono);font-size:18px;font-weight:500;color:var(--accent)">KSh 450</div><div style="font-size:9px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700">Earned</div></div>
+      </div>
+    </div>
+    <div class="card"><div class="ch"><div class="ct">Referral Activity</div></div><div id="ref-list"></div></div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="page" id="page-leaderboard">
+    <div class="sh">Leaderboard</div>
+    <div class="tabs"><button class="tab on" onclick="lbTab('weekly',this)">This Week</button><button class="tab" onclick="lbTab('monthly',this)">This Month</button><button class="tab" onclick="lbTab('alltime',this)">All Time</button></div>
+    <div class="card"><div class="lb-row lbh"><span>#</span><span>Player</span><span>Winnings</span><span>W / L</span><span>Win %</span></div><div id="lb-list"></div></div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="page" id="page-admin">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+      <div class="sh" style="margin-bottom:0">Admin Panel</div>
+      <span class="chip ch-open">Owner View</span>
+    </div>
+    <div class="g4" style="margin-bottom:20px">
+      <div class="a-stat" style="--a-line:var(--accent)"><div class="a-sl">Total Commission</div><div class="a-sv" id="admin-com">KSh 8,420</div><div class="a-ss">↑ +KSh 640 today</div></div>
+      <div class="a-stat" style="--a-line:var(--emerald)"><div class="a-sl">Total Users</div><div class="a-sv">1,284</div><div class="a-ss">↑ +23 today</div></div>
+      <div class="a-stat" style="--a-line:var(--sky)"><div class="a-sl">Active Matches</div><div class="a-sv">3</div><div class="a-ss">12 completed today</div></div>
+      <div class="a-stat" style="--a-line:var(--crimson)"><div class="a-sl">Predictions Today</div><div class="a-sv">147</div><div class="a-ss">KSh 14,700 volume</div></div>
+    </div>
+    <div class="tabs"><button class="tab on" onclick="adminTab('matches',this)">Matches</button><button class="tab" onclick="adminTab('users',this)">Users</button><button class="tab" onclick="adminTab('finance',this)">Finance</button><button class="tab" onclick="adminTab('settings',this)">Settings</button></div>
+    <div id="admin-matches"><div class="card" style="overflow-x:auto"><table class="tbl"><thead><tr><th>ID</th><th>Players</th><th>Entry Pool</th><th>Pred. Pool</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-m-body"></tbody></table></div></div>
+    <div id="admin-users" style="display:none"><div class="card" style="overflow-x:auto"><table class="tbl"><thead><tr><th>Name</th><th>Phone</th><th>Balance</th><th>Matches</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="admin-u-body"></tbody></table></div></div>
+    <div id="admin-finance" style="display:none">
+      <div class="g2" style="margin-bottom:16px">
+        <div class="card2"><div class="stat-l" style="margin-bottom:8px">Admin Wallet (Your 20% Cut)</div><div style="font-family:var(--mono);font-size:26px;color:var(--accent);margin-bottom:12px">KSh 8,420</div><button class="btn green full" onclick="toast('Withdrawal to M-Pesa initiated','ok')">Withdraw to M-Pesa</button></div>
+        <div class="card2"><div class="stat-l" style="margin-bottom:10px">Revenue Breakdown</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Match commissions (20%)</span><span style="font-family:var(--mono);color:var(--accent)">KSh 5,200</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Prediction pool (20%)</span><span style="font-family:var(--mono);color:var(--accent)">KSh 2,940</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Referral fees</span><span style="font-family:var(--mono);color:var(--accent)">KSh 280</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="admin-settings" style="display:none">
+      <div class="g2">
+        <div class="card2">
+          <div class="ct" style="margin-bottom:14px">Platform Controls</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text2)">Allow new registrations<div class="tog" onclick="this.querySelector('.tog-t').classList.toggle('on')"><div class="tog-t on"><div class="tog-k"></div></div></div></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text2)">Fan predictions enabled<div class="tog" onclick="this.querySelector('.tog-t').classList.toggle('on')"><div class="tog-t on"><div class="tog-k"></div></div></div></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text2)">Referral programme active<div class="tog" onclick="this.querySelector('.tog-t').classList.toggle('on')"><div class="tog-t on"><div class="tog-k"></div></div></div></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text2)">Maintenance mode<div class="tog" onclick="this.querySelector('.tog-t').classList.toggle('on')"><div class="tog-t"><div class="tog-k"></div></div></div></div>
+          </div>
+        </div>
+        <div class="card2">
+          <div class="ct" style="margin-bottom:14px">Fee Configuration</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="inp-g"><label class="inp-l">Entry fee per player (KSh)</label><input class="inp" type="number" value="10"></div>
+            <div class="inp-g"><label class="inp-l">Platform commission (%)</label><input class="inp" type="number" value="20"></div>
+            <div class="inp-g"><label class="inp-l">Min prediction (KSh)</label><input class="inp" type="number" value="20"></div>
+            <div class="inp-g"><label class="inp-l">Referral reward (KSh)</label><input class="inp" type="number" value="50"></div>
+            <button class="btn gold sm" onclick="toast('Settings saved','ok')">Save Settings</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- MODALS -->
+<div class="ov" id="create-mod">
+  <div class="modal">
+    <div class="mh"><div class="mt">Create New Match</div><button class="mx" onclick="closeMod('create-mod')">✕</button></div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6">Both players pay KSh 10 entry. Winner takes 80% of the total pool. You must have an assigned squad.</p>
+    <div class="inp-g"><label class="inp-l">Match Name (optional)</label><input class="inp" id="mn-inp" type="text" placeholder="e.g. Weekend Derby"></div>
+    <div class="inp-g"><label class="inp-l">Invite Opponent (phone / username)</label><input class="inp" id="opp-inp" type="text" placeholder="0712 345 678 or @username"></div>
+    <div class="inp-g"><label class="inp-l">Max Prediction Pool (KSh)</label><input class="inp" id="pool-inp" type="number" value="5000"></div>
+    <p style="font-size:11px;color:var(--text3);margin-bottom:16px">KSh 10 will be deducted from your wallet immediately.</p>
+    <div style="display:flex;gap:8px">
+      <button class="btn gold full" onclick="createMatch()">Create & Send Invite</button>
+      <button class="btn full" onclick="closeMod('create-mod')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="match-mod">
+  <div class="modal" style="width:min(600px,94vw)">
+    <div class="mh"><div class="mt" id="mm-title">Match Details</div><button class="mx" onclick="closeMod('match-mod')">✕</button></div>
+    <div id="mm-body"></div>
+  </div>
+</div>
+
+<div class="ov" id="sim-mod">
+  <div class="modal" style="width:min(640px,94vw)">
+    <div class="mh"><div class="mt" id="sim-title">Simulating Match</div><button class="mx" onclick="closeMod('sim-mod')">✕</button></div>
+    <div id="sim-body"></div>
+  </div>
+</div>
+
+<div class="ov" id="dep-mod">
+  <div class="modal">
+    <div class="mh"><div class="mt">Top Up Wallet</div><button class="mx" onclick="closeMod('dep-mod')">✕</button></div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:16px">Funds added instantly via M-Pesa STK push.</p>
+    <div class="inp-g"><label class="inp-l">M-Pesa Phone</label><input class="inp" type="text" value="0712 345 678"></div>
+    <div class="inp-g"><label class="inp-l">Amount (KSh)</label><input class="inp" type="number" id="dep-amt" placeholder="Min KSh 10">
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn sm" onclick="document.getElementById('dep-amt').value=50">50</button>
+        <button class="btn sm" onclick="document.getElementById('dep-amt').value=100">100</button>
+        <button class="btn sm" onclick="document.getElementById('dep-amt').value=500">500</button>
+        <button class="btn sm" onclick="document.getElementById('dep-amt').value=1000">1,000</button>
+      </div>
+    </div>
+    <button class="btn gold full" onclick="doDeposit()">Send M-Pesa Request</button>
+  </div>
+</div>
+
+<div class="ov" id="wd-mod">
+  <div class="modal">
+    <div class="mh"><div class="mt">Withdraw</div><button class="mx" onclick="closeMod('wd-mod')">✕</button></div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:16px">Processed within 5 minutes to your M-Pesa number.</p>
+    <div class="inp-g"><label class="inp-l">M-Pesa Phone</label><input class="inp" type="text" value="0712 345 678"></div>
+    <div class="inp-g"><label class="inp-l">Amount (KSh)</label><input class="inp" type="number" id="wd-amt" placeholder="Min KSh 50"></div>
+    <button class="btn green full" onclick="doWithdraw()">Confirm Withdrawal</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<!-- Admin Withdraw Modal -->
+<div class="ov" id="admin-withdraw-mod">
+  <div class="modal">
+    <div class="mh"><div class="mt">Withdraw Admin Earnings</div><button class="mx" onclick="closeMod('admin-withdraw-mod')">✕</button></div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6">Withdraw your 20% platform commission to M-Pesa. Processed instantly.</p>
+    <div style="background:var(--surface2);border:1px solid rgba(200,168,75,0.2);border-radius:var(--r);padding:14px;margin-bottom:16px">
+      <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:4px">Available to Withdraw</div>
+      <div style="font-family:var(--mono);font-size:24px;color:var(--accent)">KSh 8,420</div>
+    </div>
+    <div class="inp-g"><label class="inp-l">M-Pesa Number (Admin)</label><input class="inp" type="text" value="0712 000 000"></div>
+    <div class="inp-g"><label class="inp-l">Amount (KSh)</label><input class="inp" type="number" id="admin-wd-amt" placeholder="Enter amount">
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn sm" onclick="document.getElementById('admin-wd-amt').value=1000">1,000</button>
+        <button class="btn sm" onclick="document.getElementById('admin-wd-amt').value=5000">5,000</button>
+        <button class="btn sm gold" onclick="document.getElementById('admin-wd-amt').value=8420">All (8,420)</button>
+      </div>
+    </div>
+    <button class="btn gold full" onclick="closeMod('admin-withdraw-mod');toast('KSh '+document.getElementById('admin-wd-amt').value+' sent to your M-Pesa ✓','ok')">Confirm Withdrawal</button>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="ov" id="add-user-mod">
+  <div class="modal">
+    <div class="mh"><div class="mt">Add New User</div><button class="mx" onclick="closeMod('add-user-mod')">✕</button></div>
+    <div class="inp-g"><label class="inp-l">Full Name</label><input class="inp" type="text" placeholder="e.g. John Kamau"></div>
+    <div class="inp-g"><label class="inp-l">Phone Number</label><input class="inp" type="text" placeholder="0712 345 678"></div>
+    <div class="inp-g"><label class="inp-l">Starting Balance (KSh)</label><input class="inp" type="number" value="0"></div>
+    <div class="inp-g"><label class="inp-l">Role</label>
+      <select class="inp" style="cursor:pointer">
+        <option>Player</option><option>Fan</option><option>Admin</option>
+      </select>
+    </div>
+    <button class="btn gold full" onclick="closeMod('add-user-mod');toast('User added successfully','ok')">Add User</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  PITCHKING — Full EPL Squads + All Logic
+// ═══════════════════════════════════════════
+
+// ── EPL TEAMS with real colours & SVG-style logos ──
+const TEAMS = [
+  {id:'ars', name:'Arsenal',         badge:'🔴', primary:'#EF0107', secondary:'#063672', league:'epl',
+   players:[
+    {n:'David Raya',         pos:'GK', nat:'🇪🇸', r:84, no:22},
+    {n:'Aaron Ramsdale',     pos:'GK', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:78, no:1},
+    {n:'Ben White',          pos:'RB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:83, no:4},
+    {n:'William Saliba',     pos:'CB', nat:'🇫🇷', r:87, no:12},
+    {n:'Gabriel Magalhães',  pos:'CB', nat:'🇧🇷', r:84, no:6},
+    {n:'Oleksandr Zinchenko',pos:'LB', nat:'🇺🇦', r:80, no:35},
+    {n:'Jakub Kiwior',       pos:'LB', nat:'🇵🇱', r:76, no:15},
+    {n:'Jurrien Timber',     pos:'RB', nat:'🇳🇱', r:82, no:22},
+    {n:'Declan Rice',        pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:87, no:41},
+    {n:'Martin Ødegaard',    pos:'AM', nat:'🇳🇴', r:89, no:8},
+    {n:'Thomas Partey',      pos:'DM', nat:'🇬🇭', r:82, no:5},
+    {n:'Jorginho',           pos:'CM', nat:'🇮🇹', r:79, no:20},
+    {n:'Bukayo Saka',        pos:'RW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:89, no:7},
+    {n:'Gabriel Martinelli',  pos:'LW', nat:'🇧🇷', r:83, no:11},
+    {n:'Leandro Trossard',   pos:'LW', nat:'🇧🇪', r:82, no:19},
+    {n:'Gabriel Jesus',      pos:'ST', nat:'🇧🇷', r:82, no:9},
+    {n:'Kai Havertz',        pos:'ST', nat:'🇩🇪', r:82, no:29},
+    {n:'Eddie Nketiah',      pos:'ST', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:76, no:14},
+    {n:'Reiss Nelson',       pos:'RW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:74, no:24},
+    {n:'Fabio Vieira',       pos:'AM', nat:'🇵🇹', r:76, no:21},
+   ]
+  },
+  {id:'mci', name:'Man City',        badge:'🔵', primary:'#6CABDD', secondary:'#1C2C5B', league:'epl',
+   players:[
+    {n:'Ederson',            pos:'GK', nat:'🇧🇷', r:89, no:31},
+    {n:'Scott Carson',       pos:'GK', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:70, no:33},
+    {n:'Kyle Walker',        pos:'RB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:84, no:2},
+    {n:'Manuel Akanji',      pos:'CB', nat:'🇨🇭', r:83, no:25},
+    {n:'Rúben Dias',         pos:'CB', nat:'🇵🇹', r:88, no:3},
+    {n:'João Cancelo',       pos:'LB', nat:'🇵🇹', r:84, no:7},
+    {n:'Joško Gvardiol',     pos:'LB', nat:'🇭🇷', r:82, no:24},
+    {n:'Rodri',              pos:'DM', nat:'🇪🇸', r:91, no:16},
+    {n:'Kevin De Bruyne',    pos:'CM', nat:'🇧🇪', r:92, no:17},
+    {n:'Bernardo Silva',     pos:'CM', nat:'🇵🇹', r:86, no:20},
+    {n:'İlkay Gündoğan',     pos:'CM', nat:'🇩🇪', r:84, no:8},
+    {n:'Matheus Nunes',      pos:'CM', nat:'🇵🇹', r:80, no:27},
+    {n:'Jeremy Doku',        pos:'LW', nat:'🇧🇪', r:82, no:11},
+    {n:'Phil Foden',         pos:'LW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:88, no:47},
+    {n:'Riyad Mahrez',       pos:'RW', nat:'🇩🇿', r:82, no:26},
+    {n:'Jack Grealish',      pos:'LW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:83, no:10},
+    {n:'Erling Haaland',     pos:'ST', nat:'🇳🇴', r:94, no:9},
+    {n:'Julián Álvarez',     pos:'ST', nat:'🇦🇷', r:82, no:19},
+    {n:'Oscar Bobb',         pos:'RW', nat:'🇳🇴', r:74, no:52},
+    {n:'Stefan Ortega',      pos:'GK', nat:'🇩🇪', r:76, no:18},
+   ]
+  },
+  {id:'liv', name:'Liverpool',       badge:'🔴', primary:'#C8102E', secondary:'#00B2A9', league:'epl',
+   players:[
+    {n:'Alisson Becker',     pos:'GK', nat:'🇧🇷', r:90, no:1},
+    {n:'Caoimhín Kelleher',  pos:'GK', nat:'🇮🇪', r:76, no:62},
+    {n:'Trent Alexander-Arnold',pos:'RB',nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:88, no:66},
+    {n:'Virgil van Dijk',    pos:'CB', nat:'🇳🇱', r:89, no:4},
+    {n:'Ibrahima Konaté',    pos:'CB', nat:'🇫🇷', r:84, no:5},
+    {n:'Andrew Robertson',   pos:'LB', nat:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', r:85, no:26},
+    {n:'Kostas Tsimikas',    pos:'LB', nat:'🇬🇷', r:78, no:21},
+    {n:'Alexis Mac Allister',pos:'CM', nat:'🇦🇷', r:84, no:10},
+    {n:'Dominik Szoboszlai', pos:'CM', nat:'🇭🇺', r:82, no:8},
+    {n:'Ryan Gravenberch',   pos:'DM', nat:'🇳🇱', r:81, no:38},
+    {n:'Curtis Jones',       pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:78, no:17},
+    {n:'Wataru Endō',        pos:'DM', nat:'🇯🇵', r:79, no:3},
+    {n:'Mohamed Salah',      pos:'RW', nat:'🇪🇬', r:92, no:11},
+    {n:'Luis Díaz',          pos:'LW', nat:'🇨🇴', r:83, no:7},
+    {n:'Cody Gakpo',         pos:'LW', nat:'🇳🇱', r:80, no:18},
+    {n:'Darwin Núñez',       pos:'ST', nat:'🇺🇾', r:82, no:9},
+    {n:'Diogo Jota',         pos:'ST', nat:'🇵🇹', r:82, no:20},
+    {n:'Harvey Elliott',     pos:'AM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:77, no:19},
+    {n:'Ben Doak',           pos:'RW', nat:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', r:72, no:50},
+    {n:'Bobby Clark',        pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:70, no:43},
+   ]
+  },
+  {id:'che', name:'Chelsea',         badge:'💙', primary:'#034694', secondary:'#DBA111', league:'epl',
+   players:[
+    {n:'Robert Sánchez',     pos:'GK', nat:'🇪🇸', r:79, no:1},
+    {n:'Djordje Petrovic',   pos:'GK', nat:'🇷🇸', r:75, no:28},
+    {n:'Reece James',        pos:'RB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:85, no:24},
+    {n:'Axel Disasi',        pos:'CB', nat:'🇫🇷', r:78, no:2},
+    {n:'Benoît Badiashile',  pos:'CB', nat:'🇫🇷', r:78, no:5},
+    {n:'Levi Colwill',       pos:'CB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:80, no:26},
+    {n:'Marc Cucurella',     pos:'LB', nat:'🇪🇸', r:79, no:32},
+    {n:'Moises Caicedo',     pos:'DM', nat:'🇪🇨', r:84, no:25},
+    {n:'Enzo Fernández',     pos:'CM', nat:'🇦🇷', r:81, no:8},
+    {n:'Conor Gallagher',    pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:79, no:23},
+    {n:'Mykhailo Mudryk',    pos:'LW', nat:'🇺🇦', r:79, no:15},
+    {n:'Cole Palmer',        pos:'AM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:87, no:20},
+    {n:'Raheem Sterling',    pos:'LW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:80, no:17},
+    {n:'Noni Madueke',       pos:'RW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:78, no:11},
+    {n:'Nicolas Jackson',    pos:'ST', nat:'🇸🇳', r:80, no:15},
+    {n:'Armando Broja',      pos:'ST', nat:'🇦🇱', r:75, no:19},
+    {n:'Christopher Nkunku', pos:'ST', nat:'🇫🇷', r:82, no:18},
+    {n:'Malo Gusto',         pos:'RB', nat:'🇫🇷', r:77, no:27},
+    {n:'Ben Chilwell',       pos:'LB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:79, no:21},
+    {n:'Trevoh Chalobah',    pos:'CB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:77, no:14},
+   ]
+  },
+  {id:'mun', name:'Man United',      badge:'🔴', primary:'#DA020E', secondary:'#FBE122', league:'epl',
+   players:[
+    {n:'André Onana',        pos:'GK', nat:'🇨🇲', r:79, no:24},
+    {n:'Tom Heaton',         pos:'GK', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:70, no:22},
+    {n:'Victor Lindelöf',    pos:'CB', nat:'🇸🇪', r:77, no:2},
+    {n:'Harry Maguire',      pos:'CB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:78, no:5},
+    {n:'Raphaël Varane',     pos:'CB', nat:'🇫🇷', r:81, no:19},
+    {n:'Diogo Dalot',        pos:'RB', nat:'🇵🇹', r:80, no:20},
+    {n:'Luke Shaw',          pos:'LB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:81, no:23},
+    {n:'Tyrell Malacia',     pos:'LB', nat:'🇳🇱', r:76, no:12},
+    {n:'Casemiro',           pos:'DM', nat:'🇧🇷', r:83, no:18},
+    {n:'Kobbie Mainoo',      pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:82, no:37},
+    {n:'Bruno Fernandes',    pos:'AM', nat:'🇵🇹', r:85, no:8},
+    {n:'Mason Mount',        pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:79, no:7},
+    {n:'Marcus Rashford',    pos:'LW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:83, no:10},
+    {n:'Jadon Sancho',       pos:'RW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:80, no:25},
+    {n:'Antony',             pos:'RW', nat:'🇧🇷', r:78, no:21},
+    {n:'Rasmus Højlund',     pos:'ST', nat:'🇩🇰', r:81, no:11},
+    {n:'Anthony Martial',    pos:'ST', nat:'🇫🇷', r:77, no:9},
+    {n:'Alejandro Garnacho', pos:'LW', nat:'🇦🇷', r:79, no:49},
+    {n:'Facundo Pellistri',  pos:'RW', nat:'🇺🇾', r:74, no:28},
+    {n:'Wout Weghorst',      pos:'ST', nat:'🇳🇱', r:74, no:27},
+   ]
+  },
+  {id:'tot', name:'Tottenham',       badge:'⚪', primary:'#132257', secondary:'#FFFFFF', league:'epl',
+   players:[
+    {n:'Guglielmo Vicario',  pos:'GK', nat:'🇮🇹', r:82, no:1},
+    {n:'Fraser Forster',     pos:'GK', nat:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', r:73, no:20},
+    {n:'Pedro Porro',        pos:'RB', nat:'🇪🇸', r:81, no:23},
+    {n:'Cristian Romero',    pos:'CB', nat:'🇦🇷', r:86, no:17},
+    {n:'Micky van de Ven',   pos:'CB', nat:'🇳🇱', r:83, no:37},
+    {n:'Destiny Udogie',     pos:'LB', nat:'🇮🇹', r:79, no:38},
+    {n:'Ben Davies',         pos:'LB', nat:'🏴󠁧󠁢󠁷󠁬󠁳󠁿', r:76, no:33},
+    {n:'Yves Bissouma',      pos:'DM', nat:'🇲🇱', r:80, no:29},
+    {n:'James Maddison',     pos:'AM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:84, no:10},
+    {n:'Pape Matar Sarr',    pos:'CM', nat:'🇸🇳', r:78, no:29},
+    {n:'Oliver Skipp',       pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:75, no:4},
+    {n:'Dejan Kulusevski',   pos:'RW', nat:'🇸🇪', r:82, no:21},
+    {n:'Heung-min Son',      pos:'LW', nat:'🇰🇷', r:85, no:7},
+    {n:'Bryan Gil',          pos:'LW', nat:'🇪🇸', r:75, no:11},
+    {n:'Manor Solomon',      pos:'RW', nat:'🇮🇱', r:75, no:24},
+    {n:'Richarlison',        pos:'ST', nat:'🇧🇷', r:80, no:9},
+    {n:'Brennan Johnson',    pos:'RW', nat:'🏴󠁧󠁢󠁷󠁬󠁳󠁿', r:78, no:22},
+    {n:'Rodrigo Bentancur',  pos:'CM', nat:'🇺🇾', r:80, no:30},
+    {n:'Emerson Royal',      pos:'RB', nat:'🇧🇷', r:75, no:12},
+    {n:'Eric Dier',          pos:'CB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:77, no:15},
+   ]
+  },
+  {id:'new', name:'Newcastle',       badge:'⚫', primary:'#241F20', secondary:'#FFFFFF', league:'epl',
+   players:[
+    {n:'Nick Pope',          pos:'GK', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:83, no:22},
+    {n:'Martin Dúbravka',    pos:'GK', nat:'🇸🇰', r:74, no:1},
+    {n:'Kieran Trippier',    pos:'RB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:84, no:2},
+    {n:'Fabian Schär',       pos:'CB', nat:'🇨🇭', r:81, no:5},
+    {n:'Sven Botman',        pos:'CB', nat:'🇳🇱', r:80, no:4},
+    {n:'Dan Burn',           pos:'LB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:77, no:33},
+    {n:'Lewis Hall',         pos:'LB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:76, no:27},
+    {n:'Bruno Guimarães',    pos:'DM', nat:'🇧🇷', r:85, no:39},
+    {n:'Sandro Tonali',      pos:'CM', nat:'🇮🇹', r:83, no:8},
+    {n:'Sean Longstaff',     pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:77, no:36},
+    {n:'Joelinton',          pos:'CM', nat:'🇧🇷', r:79, no:7},
+    {n:'Anthony Gordon',     pos:'LW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:82, no:10},
+    {n:'Miguel Almirón',     pos:'RW', nat:'🇵🇾', r:78, no:24},
+    {n:'Harvey Barnes',      pos:'LW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:80, no:11},
+    {n:'Callum Wilson',      pos:'ST', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:78, no:9},
+    {n:'Alexander Isak',     pos:'ST', nat:'🇸🇪', r:86, no:14},
+    {n:'Jacob Murphy',       pos:'RW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:76, no:23},
+    {n:'Matt Targett',       pos:'LB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:74, no:18},
+    {n:'Emil Krafth',        pos:'RB', nat:'🇸🇪', r:73, no:17},
+    {n:'Joe Willock',        pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:76, no:28},
+   ]
+  },
+  {id:'avl', name:'Aston Villa',     badge:'🟣', primary:'#7B003A', secondary:'#95BFE5', league:'epl',
+   players:[
+    {n:'Emiliano Martínez',  pos:'GK', nat:'🇦🇷', r:86, no:1},
+    {n:'Robin Olsen',        pos:'GK', nat:'🇸🇪', r:74, no:23},
+    {n:'Matty Cash',         pos:'RB', nat:'🇵🇱', r:81, no:2},
+    {n:'Ezri Konsa',         pos:'CB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:80, no:4},
+    {n:'Pau Torres',         pos:'CB', nat:'🇪🇸', r:83, no:14},
+    {n:'Lucas Digne',        pos:'LB', nat:'🇫🇷', r:78, no:12},
+    {n:'Alex Moreno',        pos:'LB', nat:'🇪🇸', r:76, no:3},
+    {n:'Boubacar Kamara',    pos:'DM', nat:'🇫🇷', r:79, no:44},
+    {n:'John McGinn',        pos:'CM', nat:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', r:80, no:7},
+    {n:'Douglas Luiz',       pos:'CM', nat:'🇧🇷', r:82, no:6},
+    {n:'Youri Tielemans',    pos:'CM', nat:'🇧🇪', r:79, no:8},
+    {n:'Nicolo Zaniolo',     pos:'AM', nat:'🇮🇹', r:78, no:19},
+    {n:'Leon Bailey',        pos:'RW', nat:'🇯🇲', r:80, no:31},
+    {n:'Moussa Diaby',       pos:'LW', nat:'🇫🇷', r:80, no:19},
+    {n:'Ollie Watkins',      pos:'ST', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:84, no:11},
+    {n:'Jhon Durán',         pos:'ST', nat:'🇨🇴', r:77, no:27},
+    {n:'Morgan Rogers',      pos:'AM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:75, no:28},
+    {n:'Leander Dendoncker', pos:'DM', nat:'🇧🇪', r:76, no:32},
+    {n:'Álex Moreno',        pos:'LB', nat:'🇪🇸', r:76, no:3},
+    {n:'Philippe Coutinho',  pos:'AM', nat:'🇧🇷', r:77, no:23},
+   ]
+  },
+  {id:'bha', name:'Brighton',        badge:'🔵', primary:'#0057B8', secondary:'#FFCD00', league:'epl',
+   players:[
+    {n:'Bart Verbruggen',    pos:'GK', nat:'🇳🇱', r:78, no:25},
+    {n:'Jason Steele',       pos:'GK', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:73, no:1},
+    {n:'Tariq Lamptey',      pos:'RB', nat:'🇬🇭', r:76, no:2},
+    {n:'Lewis Dunk',         pos:'CB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:78, no:5},
+    {n:'Adam Webster',       pos:'CB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:76, no:4},
+    {n:'Jan Paul van Hecke', pos:'CB', nat:'🇳🇱', r:77, no:29},
+    {n:'Pervis Estupiñán',   pos:'LB', nat:'🇪🇨', r:78, no:3},
+    {n:'Billy Gilmour',      pos:'DM', nat:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', r:77, no:19},
+    {n:'Pascal Groß',        pos:'CM', nat:'🇩🇪', r:80, no:13},
+    {n:'James Milner',       pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:74, no:9},
+    {n:'Jakub Moder',        pos:'CM', nat:'🇵🇱', r:75, no:15},
+    {n:'Kaoru Mitoma',       pos:'LW', nat:'🇯🇵', r:81, no:22},
+    {n:'Solly March',        pos:'RW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:78, no:7},
+    {n:'Julio Enciso',       pos:'AM', nat:'🇵🇾', r:77, no:10},
+    {n:'Facundo Buonanotte', pos:'AM', nat:'🇦🇷', r:75, no:12},
+    {n:'Danny Welbeck',      pos:'ST', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:76, no:18},
+    {n:'Evan Ferguson',      pos:'ST', nat:'🇮🇪', r:79, no:28},
+    {n:'João Pedro',         pos:'ST', nat:'🇧🇷', r:78, no:9},
+    {n:'Igor Julio',         pos:'LB', nat:'🇧🇷', r:76, no:16},
+    {n:'Ansu Fati',          pos:'LW', nat:'🇪🇸', r:78, no:21},
+   ]
+  },
+  {id:'whu', name:'West Ham',        badge:'🫧', primary:'#7A263A', secondary:'#1BB1E7', league:'epl',
+   players:[
+    {n:'Alphonse Areola',    pos:'GK', nat:'🇫🇷', r:76, no:23},
+    {n:'Lukáš Fabiański',    pos:'GK', nat:'🇵🇱', r:72, no:1},
+    {n:'Ben Johnson',        pos:'RB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:75, no:2},
+    {n:'Konstantinos Mavropanos',pos:'CB',nat:'🇬🇷', r:75, no:44},
+    {n:'Angelo Ogbonna',     pos:'CB', nat:'🇮🇹', r:74, no:21},
+    {n:'Nayef Aguerd',       pos:'CB', nat:'🇲🇦', r:77, no:27},
+    {n:'Emerson Palmieri',   pos:'LB', nat:'🇮🇹', r:75, no:33},
+    {n:'James Ward-Prowse',  pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:80, no:7},
+    {n:'Lucas Paquetá',      pos:'AM', nat:'🇧🇷', r:82, no:11},
+    {n:'Tomáš Souček',       pos:'DM', nat:'🇨🇿', r:78, no:28},
+    {n:'Mohammed Kudus',     pos:'AM', nat:'🇬🇭', r:79, no:14},
+    {n:'Jarrod Bowen',       pos:'RW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:80, no:20},
+    {n:'Said Benrahma',      pos:'LW', nat:'🇩🇿', r:77, no:22},
+    {n:'Michail Antonio',    pos:'ST', nat:'🇯🇲', r:76, no:9},
+    {n:'Edson Álvarez',      pos:'DM', nat:'🇲🇽', r:80, no:19},
+    {n:'Danny Ings',         pos:'ST', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:75, no:8},
+    {n:'Flynn Downes',       pos:'CM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:73, no:16},
+    {n:'Divin Mubama',       pos:'ST', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:71, no:38},
+    {n:'Maxwel Cornet',      pos:'LW', nat:'🇨🇮', r:75, no:21},
+    {n:'Patrick Kelly',      pos:'CB', nat:'🇦🇺', r:70, no:35},
+   ]
+  },
+  {id:'eve', name:'Everton',         badge:'🔵', primary:'#274488', secondary:'#FFFFFF', league:'epl',
+   players:[
+    {n:'Jordan Pickford',    pos:'GK', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:79, no:1},
+    {n:'Asmir Begović',      pos:'GK', nat:'🇧🇦', r:70, no:30},
+    {n:'Séamus Coleman',     pos:'RB', nat:'🇮🇪', r:73, no:23},
+    {n:'James Tarkowski',    pos:'CB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:77, no:6},
+    {n:'Michael Keane',      pos:'CB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:74, no:5},
+    {n:'Jarrad Branthwaite', pos:'CB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:75, no:32},
+    {n:'Vitaliy Mykolenko',  pos:'LB', nat:'🇺🇦', r:74, no:19},
+    {n:'Ashley Young',       pos:'RB', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:72, no:18},
+    {n:'Idrissa Gueye',      pos:'DM', nat:'🇸🇳', r:75, no:27},
+    {n:'Amadou Onana',       pos:'DM', nat:'🇧🇪', r:78, no:8},
+    {n:'Abdoulaye Doucouré', pos:'CM', nat:'🇫🇷', r:76, no:16},
+    {n:'André Gomes',        pos:'CM', nat:'🇵🇹', r:74, no:21},
+    {n:'Dwight McNeil',      pos:'LW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:76, no:7},
+    {n:'Jack Harrison',      pos:'LW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:75, no:11},
+    {n:'Beto',               pos:'ST', nat:'🇵🇹', r:74, no:9},
+    {n:'Dominic Calvert-Lewin',pos:'ST',nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:77, no:29},
+    {n:'Arnaut Danjuma',     pos:'LW', nat:'🇳🇱', r:75, no:26},
+    {n:'Ellis Simms',        pos:'ST', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:70, no:24},
+    {n:'Lewis Dobbin',       pos:'RW', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:71, no:17},
+    {n:'Nathan Patterson',   pos:'RB', nat:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', r:73, no:2},
+   ]
+  },
+  // UEFA Champions League teams
+  {id:'rma', name:'Real Madrid',     badge:'⚪', primary:'#FEBE10', secondary:'#FFFFFF', league:'ucl',
+   players:[
+    {n:'Thibaut Courtois',   pos:'GK', nat:'🇧🇪', r:90, no:1},
+    {n:'Andriy Lunin',       pos:'GK', nat:'🇺🇦', r:78, no:13},
+    {n:'Dani Carvajal',      pos:'RB', nat:'🇪🇸', r:85, no:2},
+    {n:'David Alaba',        pos:'CB', nat:'🇦🇹', r:85, no:4},
+    {n:'Éder Militão',       pos:'CB', nat:'🇧🇷', r:87, no:3},
+    {n:'Antonio Rüdiger',    pos:'CB', nat:'🇩🇪', r:85, no:22},
+    {n:'Ferland Mendy',      pos:'LB', nat:'🇫🇷', r:83, no:23},
+    {n:'Nacho Fernández',    pos:'CB', nat:'🇪🇸', r:79, no:6},
+    {n:'Toni Kroos',         pos:'CM', nat:'🇩🇪', r:88, no:8},
+    {n:'Luka Modrić',        pos:'CM', nat:'🇭🇷', r:87, no:10},
+    {n:'Federico Valverde',  pos:'CM', nat:'🇺🇾', r:86, no:15},
+    {n:'Eduardo Camavinga',  pos:'DM', nat:'🇫🇷', r:83, no:12},
+    {n:'Aurélien Tchouaméni',pos:'DM', nat:'🇫🇷', r:84, no:18},
+    {n:'Vinicius Júnior',    pos:'LW', nat:'🇧🇷', r:91, no:7},
+    {n:'Rodrygo',            pos:'RW', nat:'🇧🇷', r:84, no:11},
+    {n:'Jude Bellingham',    pos:'AM', nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', r:89, no:5},
+    {n:'Joselu',             pos:'ST', nat:'🇪🇸', r:77, no:14},
+    {n:'Brahim Díaz',        pos:'AM', nat:'🇲🇦', r:79, no:21},
+    {n:'Lucas Vázquez',      pos:'RB', nat:'🇪🇸', r:78, no:17},
+    {n:'Kepa Arrizabalaga',  pos:'GK', nat:'🇪🇸', r:79, no:25},
+   ]
+  },
+  {id:'barca', name:'Barcelona',     badge:'🔵', primary:'#A50044', secondary:'#004D98', league:'ucl',
+   players:[
+    {n:'Marc-André ter Stegen',pos:'GK',nat:'🇩🇪', r:89, no:1},
+    {n:'Iñaki Peña',          pos:'GK', nat:'🇪🇸', r:74, no:13},
+    {n:'Jules Koundé',        pos:'RB', nat:'🇫🇷', r:85, no:23},
+    {n:'Andreas Christensen', pos:'CB', nat:'🇩🇰', r:82, no:15},
+    {n:'Ronald Araújo',       pos:'CB', nat:'🇺🇾', r:86, no:4},
+    {n:'Marcos Alonso',       pos:'LB', nat:'🇪🇸', r:77, no:17},
+    {n:'Alejandro Balde',     pos:'LB', nat:'🇪🇸', r:81, no:3},
+    {n:'Frenkie de Jong',     pos:'CM', nat:'🇳🇱', r:85, no:21},
+    {n:'Pedri',               pos:'CM', nat:'🇪🇸', r:87, no:8},
+    {n:'Gavi',                pos:'CM', nat:'🇪🇸', r:86, no:6},
+    {n:'Ilkay Gundogan',      pos:'CM', nat:'🇩🇪', r:84, no:22},
+    {n:'Sergi Roberto',       pos:'CM', nat:'🇪🇸', r:75, no:20},
+    {n:'Raphinha',            pos:'RW', nat:'🇧🇷', r:83, no:11},
+    {n:'Ousmane Dembélé',     pos:'RW', nat:'🇫🇷', r:85, no:7},
+    {n:'João Félix',          pos:'LW', nat:'🇵🇹', r:83, no:14},
+    {n:'Robert Lewandowski',  pos:'ST', nat:'🇵🇱', r:89, no:9},
+    {n:'Ferran Torres',       pos:'ST', nat:'🇪🇸', r:79, no:7},
+    {n:'Vitor Roque',         pos:'ST', nat:'🇧🇷', r:75, no:24},
+    {n:'Lamine Yamal',        pos:'RW', nat:'🇪🇸', r:82, no:27},
+    {n:'Ansu Fati',           pos:'LW', nat:'🇪🇸', r:78, no:10},
+   ]
+  },
+];
+
+const POS_GRP = {GK:'GK', CB:'DEF', RB:'DEF', LB:'DEF', DM:'MID', CM:'MID', AM:'MID', LW:'FWD', RW:'FWD', ST:'FWD'};
+
+// ── STATE ──
+const S = {
+  balance: 1200,
+  team: null,
+  posFilter: 'ALL',
+  starters: [],   // player indices
+  bench: [],      // player indices (max 7)
+  preds: [],
+  txns: [
+    {desc:'Match win vs Brian M.',type:'in',amt:144,bal:1200,time:'Today 14:30'},
+    {desc:'Entry fee — Match #112',type:'out',amt:10,bal:1056,time:'Today 14:15'},
+    {desc:'Prediction winnings',type:'in',amt:80,bal:1066,time:'Today 12:10'},
+    {desc:'Top up via M-Pesa',type:'in',amt:500,bal:986,time:'Yesterday'},
+    {desc:'Entry fee — Match #109',type:'out',amt:10,bal:486,time:'Yesterday'},
+  ],
+  refs:[
+    {name:'Brian Mwangi',joined:'2 days ago',status:'Active',earned:50},
+    {name:'Grace Njeri',joined:'4 days ago',status:'Active',earned:50},
+    {name:'Kevin Otieno',joined:'1 week ago',status:'Active',earned:50},
+    {name:'Fatuma Hassan',joined:'2 weeks ago',status:'Pending',earned:0},
+  ],
+  matches:[
+    {id:'m1',p1:'Alex Mutua',p2:'Brian Mwangi',t1:'mci',t2:'liv',pot:480,predPool:1240,status:'live',timer:"62'"},
+    {id:'m2',p1:'Grace Njeri',p2:'Denis Oloo',t1:'ars',t2:'tot',pot:320,predPool:560,status:'live',timer:"23'"},
+    {id:'m3',p1:'Mercy Kamau',p2:'Tom Ochieng',t1:'che',t2:'mun',pot:160,predPool:0,status:'open',timer:''},
+    {id:'m4',p1:'Kevin Otieno',p2:'Purity Wangari',t1:'new',t2:'avl',pot:240,predPool:800,status:'open',timer:''},
+  ],
+  predChoice: null,
+  tvFilter: 'all',
+  adminTab: 'matches',
+  lbTab: 'weekly',
+  lb:{weekly:[
+    {n:'Alex Mutua',av:'AM',bg:'#c94040',w:8,l:2,earn:3200},
+    {n:'James Kariuki',av:'JK',bg:'#2eb87a',w:7,l:3,earn:2880},
+    {n:'Grace Njeri',av:'GN',bg:'#4a9fd4',w:6,l:4,earn:2400},
+    {n:'Denis Oloo',av:'DO',bg:'#c8a84b',w:5,l:5,earn:2000},
+    {n:'Mercy Kamau',av:'MK',bg:'#7b3ab8',w:4,l:6,earn:1600},
+    {n:'Tom Ochieng',av:'TO',bg:'#888',w:3,l:7,earn:1200},
+  ]},
+  adminMatches:[
+    {id:'#1201',p1:'James K.',p2:'Brian M.',pot:180,pred:320,status:'live'},
+    {id:'#1200',p1:'Grace N.',p2:'Kevin O.',pot:160,pred:90,status:'open'},
+    {id:'#1199',p1:'Alex M.',p2:'Denis O.',pot:200,pred:500,status:'done'},
+    {id:'#1198',p1:'Mercy K.',p2:'Tom O.',pot:140,pred:60,status:'done'},
+  ],
+  adminUsers:[
+    {n:'James Kariuki',ph:'0712 345 678',bal:1200,m:11,joined:'Jan 2024'},
+    {n:'Brian Mwangi',ph:'0723 456 789',bal:840,m:8,joined:'Jan 2024'},
+    {n:'Grace Njeri',ph:'0734 567 890',bal:2400,m:15,joined:'Dec 2023'},
+    {n:'Alex Mutua',ph:'0745 678 901',bal:5200,m:22,joined:'Nov 2023'},
+    {n:'Kevin Otieno',ph:'0756 789 012',bal:320,m:4,joined:'Feb 2024'},
+  ],
+};
+
+// ── NAV ──
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  const titles={lobby:'Match Lobby',squad:'Squad Builder',predict:'Predictions',live:'Live Matches',wallet:'Wallet',referral:'Referrals',leaderboard:'Leaderboard',admin:'Admin Panel'};
+  document.getElementById('page-title').textContent = titles[id]||id;
+  const map={lobby:0,squad:1,predict:2,live:3,wallet:4,referral:5,leaderboard:6,admin:7};
+  const nis = document.querySelectorAll('.ni');
+  if(map[id]!==undefined) nis[map[id]].classList.add('on');
+  if(id==='squad') renderSquad();
+  if(id==='predict') renderPredict();
+  if(id==='live') renderTV();
+  if(id==='wallet') renderWallet();
+  if(id==='referral') renderRef();
+  if(id==='leaderboard') renderLB('weekly');
+  if(id==='admin') renderAdmin();
+  if(id==='lobby') renderLobby();
+}
+
+// ── MODAL ──
+function openMod(id){document.getElementById(id).classList.add('open')}
+function closeMod(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeMod(o.id)}));
+
+// ── TOAST ──
+function toast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+type; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── BALANCE ──
+function setBalance(v){
+  S.balance=v;
+  const f='KSh '+v.toLocaleString();
+  ['u-bal','sw-bal','s-bal','wh-amt'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=f;});
+}
+
+// ── LOBBY ──
+function renderLobby(){
+  const el=document.getElementById('match-list');
+  const T=TEAMS.reduce((a,t)=>{a[t.id]=t;return a},{});
+  el.innerHTML=S.matches.map(m=>{
+    const t1=T[m.t1],t2=T[m.t2];
+    const accentColor=m.status==='live'?'var(--crimson)':m.status==='open'?'var(--emerald)':'var(--border2)';
+    const chipHtml=m.status==='live'?`<span class="chip ch-live"><span class="dot-live"></span>LIVE ${m.timer}</span>`:m.status==='open'?`<span class="chip ch-open">OPEN</span>`:`<span class="chip ch-done">ENDED</span>`;
+    return`<div class="mc" style="--mc-accent:${accentColor}" onclick="openMatchDetail('${m.id}')">
+      <div class="mc-top">${chipHtml}<span style="font-size:10px;color:var(--text3);font-family:var(--mono)">${m.id}</span></div>
+      <div class="mc-vs">
+        <div class="mc-team">
+          <div class="mc-logo" style="background:${t1.primary}22;border-color:${t1.primary}44"><span style="font-size:18px">${t1.badge}</span></div>
+          <div class="mc-tn" style="color:${t1.primary==='#FFFFFF'?'var(--text)':t1.primary}">${t1.name}</div>
+          <div class="mc-pl">${m.p1}</div>
+        </div>
+        <div class="mc-vl">VS</div>
+        <div class="mc-team">
+          <div class="mc-logo" style="background:${t2.primary}22;border-color:${t2.primary}44"><span style="font-size:18px">${t2.badge}</span></div>
+          <div class="mc-tn" style="color:${t2.primary==='#FFFFFF'?'var(--text)':t2.primary}">${t2.name}</div>
+          <div class="mc-pl">${m.p2}</div>
+        </div>
+      </div>
+      <div class="mc-foot">
+        <span class="mc-pool">Pool: KSh ${(m.pot+m.predPool).toLocaleString()}</span>
+        <span style="font-size:10px;color:var(--text3)">Entry KSh 10 · Pred. pool KSh ${m.predPool.toLocaleString()}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── MATCH DETAIL ──
+function calcOdds(r1,r2){
+  const d=(r1-r2)/10;
+  let hp=Math.max(0.25,Math.min(0.65,0.4+d*0.05));
+  const dp=0.25,ap=Math.max(0.1,1-hp-dp);
+  return{h:+(1/hp).toFixed(2),d:+(1/dp).toFixed(2),a:+(1/ap).toFixed(2),hp,dp,ap};
+}
+
+function openMatchDetail(id){
+  const m=S.matches.find(x=>x.id===id);
+  const T=TEAMS.reduce((a,t)=>{a[t.id]=t;return a},{});
+  const t1=T[m.t1],t2=T[m.t2];
+  const odds=calcOdds(t1.rating||81,t2.rating||81);
+  document.getElementById('mm-title').textContent=`${t1.name} vs ${t2.name}`;
+  document.getElementById('mm-body').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin-bottom:18px;text-align:center">
+      <div>
+        <div style="width:52px;height:52px;border-radius:50%;background:${t1.primary}22;border:2px solid ${t1.primary}44;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 8px">${t1.badge}</div>
+        <div style="font-family:var(--display);font-size:17px;font-weight:700;color:${t1.primary==='#FFFFFF'?'var(--text)':t1.primary}">${t1.name}</div>
+        <div style="font-size:11px;color:var(--text2)">${m.p1}</div>
+      </div>
+      <div style="font-family:var(--display);font-size:22px;color:var(--text3);font-weight:700">VS</div>
+      <div>
+        <div style="width:52px;height:52px;border-radius:50%;background:${t2.primary}22;border:2px solid ${t2.primary}44;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 8px">${t2.badge}</div>
+        <div style="font-family:var(--display);font-size:17px;font-weight:700;color:${t2.primary==='#FFFFFF'?'var(--text)':t2.primary}">${t2.name}</div>
+        <div style="font-size:11px;color:var(--text2)">${m.p2}</div>
+      </div>
+    </div>
+    <div class="card2" style="margin-bottom:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px">
+        <div><div style="color:var(--text3);margin-bottom:3px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700">Entry Pool</div><div style="font-family:var(--mono);color:var(--accent)">KSh ${m.pot}</div></div>
+        <div><div style="color:var(--text3);margin-bottom:3px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700">Pred. Pool</div><div style="font-family:var(--mono);color:var(--accent)">KSh ${m.predPool}</div></div>
+        <div><div style="color:var(--text3);margin-bottom:3px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700">Winner Gets</div><div style="font-family:var(--mono);color:var(--emerald)">KSh ${Math.floor((m.pot+m.predPool)*.8).toLocaleString()}</div></div>
+      </div>
+    </div>
+    ${m.status!=='done'?`
+    <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px;letter-spacing:.3px">MAKE A PREDICTION (optional · min KSh 20)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+      <div class="odd-card" id="od-h" onclick="pickOdd('h')"><div class="odd-l">${m.p1.split(' ')[0]} Wins</div><div class="odd-v">${odds.h}x</div><div class="odd-p">${Math.round(odds.hp*100)}%</div></div>
+      <div class="odd-card" id="od-d" onclick="pickOdd('d')"><div class="odd-l">Draw</div><div class="odd-v">${odds.d}x</div><div class="odd-p">${Math.round(odds.dp*100)}%</div></div>
+      <div class="odd-card" id="od-a" onclick="pickOdd('a')"><div class="odd-l">${m.p2.split(' ')[0]} Wins</div><div class="odd-v">${odds.a}x</div><div class="odd-p">${Math.round(odds.ap*100)}%</div></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:8px">
+      <div style="flex:1"><label class="inp-l">Amount (KSh)</label><input class="inp" type="number" id="pred-stake" value="50" min="20" oninput="updPred()"></div>
+      <button class="btn gold" onclick="placePred('${m.id}')">Confirm Prediction</button>
+    </div>
+    <div id="pred-info" style="font-size:11px;color:var(--text3);margin-bottom:14px">Select an outcome above</div>
+    <div style="height:1px;background:var(--border);margin:12px 0"></div>
+    <button class="btn green full" onclick="closeMod('match-mod');runSim('${m.id}')">▶ Simulate This Match</button>
+    `:`<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px">This match has ended.</div>`}
+  `;
+  S.predChoice=null;
+  openMod('match-mod');
+}
+
+function pickOdd(t){
+  S.predChoice=t;
+  ['h','d','a'].forEach(x=>document.getElementById('od-'+x)?.classList.toggle('sel',x===t));
+  updPred();
+}
+function updPred(){
+  const el=document.getElementById('pred-info');if(!el)return;
+  if(!S.predChoice){el.textContent='Select an outcome above';return;}
+  const stake=parseFloat(document.getElementById('pred-stake')?.value)||0;
+  el.textContent=`Estimated return: KSh ${Math.round(stake*2)} if correct`;
+}
+function placePred(mid){
+  if(!S.predChoice){toast('Select an outcome first','err');return;}
+  const stake=parseFloat(document.getElementById('pred-stake')?.value)||0;
+  if(stake<20){toast('Minimum prediction is KSh 20','err');return;}
+  if(stake>S.balance){toast('Insufficient balance','err');return;}
+  setBalance(S.balance-stake);
+  const m=S.matches.find(x=>x.id===mid);m.predPool+=stake;
+  const labels={h:'Player 1 Win',d:'Draw',a:'Player 2 Win'};
+  S.preds.unshift({match:mid,sel:labels[S.predChoice],stake,status:'pending',payout:0});
+  toast('Prediction placed! ✓','ok');
+  closeMod('match-mod');
+}
+
+// ── SIMULATION ──
+function runSim(mid){
+  const T=TEAMS.reduce((a,t)=>{a[t.id]=t;return a},{});
+  const m=S.matches.find(x=>x.id===mid);
+  const t1=T[m.t1],t2=T[m.t2];
+  const allPlayers1=t1.players.filter(p=>p.pos!=='GK');
+  const allPlayers2=t2.players.filter(p=>p.pos!=='GK');
+  const r1=t1.players.reduce((a,p)=>a+p.r,0)/t1.players.length;
+  const r2=t2.players.reduce((a,p)=>a+p.r,0)/t2.players.length;
+  const hg=Math.max(0,Math.round((r1/10-r2/10+.5)*.7+Math.random()*2.2));
+  const ag=Math.max(0,Math.round((r2/10-r1/10+.5)*.7+Math.random()*2.2));
+  const sc1=[],sc2=[];
+  const fwd1=t1.players.filter(p=>['ST','LW','RW','AM'].includes(p.pos));
+  const fwd2=t2.players.filter(p=>['ST','LW','RW','AM'].includes(p.pos));
+  for(let i=0;i<hg;i++) sc1.push({n:fwd1[Math.floor(Math.random()*fwd1.length)].n,min:Math.floor(Math.random()*90)+1});
+  for(let i=0;i<ag;i++) sc2.push({n:fwd2[Math.floor(Math.random()*fwd2.length)].n,min:Math.floor(Math.random()*90)+1});
+  const hPoss=Math.round(40+(r1-r2)*.5+Math.random()*20);
+  const total=m.pot+m.predPool;
+  const winAmt=Math.floor(total*.8);
+  const result=hg>ag?m.p1:hg<ag?m.p2:'Draw';
+  document.getElementById('sim-title').textContent=`${t1.badge} ${t1.name} vs ${t2.badge} ${t2.name}`;
+  document.getElementById('sim-body').innerHTML=`
+    <div class="card2" style="margin-bottom:14px;text-align:center">
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px">
+        <div><div style="font-size:28px">${t1.badge}</div><div style="font-family:var(--display);font-size:16px;font-weight:700;color:${t1.primary==='#FFFFFF'?'var(--text)':t1.primary}">${t1.name}</div><div style="font-size:11px;color:var(--text2)">${m.p1}</div></div>
+        <div><div style="font-family:var(--display);font-size:52px;font-weight:800;color:var(--accent);letter-spacing:4px;line-height:1" id="ss">${hg} – ${ag}</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)" id="sc">Full Time</div></div>
+        <div><div style="font-size:28px">${t2.badge}</div><div style="font-family:var(--display);font-size:16px;font-weight:700;color:${t2.primary==='#FFFFFF'?'var(--text)':t2.primary}">${t2.name}</div><div style="font-size:11px;color:var(--text2)">${m.p2}</div></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;font-size:11px">
+      <div class="card2"><div style="color:var(--text3);margin-bottom:5px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700">Possession</div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>${hPoss}%</span><span>${100-hPoss}%</span></div><div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,var(--accent),var(--emerald));width:${hPoss}%;border-radius:2px"></div></div></div>
+      <div class="card2"><div style="color:var(--text3);margin-bottom:5px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700">Prize Pool</div><div style="font-family:var(--mono);color:var(--accent)">KSh ${total.toLocaleString()}</div><div style="color:var(--text3);margin-top:2px">Winner: KSh ${winAmt.toLocaleString()}</div></div>
+    </div>
+    <div class="card2" style="margin-bottom:12px"><div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:8px">Goalscorers</div>${[...sc1.map(s=>({...s,team:t1.name,c:t1.primary})),...sc2.map(s=>({...s,team:t2.name,c:t2.primary}))].sort((a,b)=>a.min-b.min).map(s=>`<div style="font-size:12px;color:var(--text2);padding:4px 0;border-bottom:1px solid var(--border)"><span style="color:${s.c==='#FFFFFF'?'var(--text)':s.c};font-weight:700">${s.n}</span> <span style="color:var(--text3)">${s.min}'</span> — ${s.team}</div>`).join('')||'<div style="color:var(--text3);font-size:12px">No goals scored</div>'}</div>
+    <div style="background:${result==='Draw'?'var(--surface2)':'rgba(46,184,122,0.08)'};border:1px solid ${result==='Draw'?'var(--border2)':'rgba(46,184,122,0.2)'};border-radius:var(--r);padding:16px;text-align:center">
+      <div style="font-family:var(--display);font-size:22px;font-weight:700;color:${result==='Draw'?'var(--text2)':'var(--emerald)'}">${result==='Draw'?'🤝 DRAW':('🏆 '+result.toUpperCase()+' WINS')}</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:6px;font-family:var(--mono)">Winner receives KSh ${winAmt.toLocaleString()} · Platform: KSh ${total-winAmt}</div>
+    </div>`;
+  openMod('sim-mod');
+  m.status='done';
+  S.preds.filter(p=>p.match===mid&&p.status==='pending').forEach(p=>{p.status='lost'});
+  toast(`Full time! ${result==='Draw'?'Draw':result+' wins'}. KSh ${winAmt} awarded.`,'ok');
+}
+
+// ── SQUAD ──
+function renderTeamList(){
+  const el=document.getElementById('team-list');
+  if(!el)return;
+  el.innerHTML=TEAMS.map(t=>`
+    <div class="team-pill${S.team===t.id?' sel':''}" onclick="pickTeam('${t.id}')">
+      <div class="tp-logo" style="background:${t.primary}22;border:2px solid ${t.primary}55">
+        <span style="font-size:15px">${t.badge}</span>
+      </div>
+      <div>
+        <div class="tp-name">${t.name}</div>
+        <div class="tp-league">${t.league==='epl'?'🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League':'🌍 Champions League'} · ${t.players.length} players</div>
+      </div>
+    </div>`).join('');
+}
+
+function pickTeam(id){
+  S.team=id; S.starters=[]; S.bench=[]; S.posFilter='ALL';
+  renderTeamList();
+  renderPlayerList();
+  renderPitch();
+  renderBenchList();
+  updateSquadCount();
+}
+
+function filterPos(pos,el){
+  S.posFilter=pos;
+  document.querySelectorAll('#page-squad .tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  renderPlayerList();
+}
+
+function renderPlayerList(){
+  const el=document.getElementById('player-list');
+  if(!el)return;
+  if(!S.team){el.innerHTML='<div style="padding:12px;font-size:12px;color:var(--text3)">← Select a club to view players</div>';return;}
+  const t=TEAMS.find(x=>x.id===S.team);
+  document.getElementById('squad-team-name').textContent=`${t.badge} ${t.name}`;
+  const players=t.players.filter(p=>S.posFilter==='ALL'||POS_GRP[p.pos]===S.posFilter);
+  const posOrder={GK:0,CB:1,RB:1,LB:1,DM:2,CM:2,AM:2,LW:3,RW:3,ST:3};
+  players.sort((a,b)=>(posOrder[a.pos]||0)-(posOrder[b.pos]||0)||b.r-a.r);
+  el.innerHTML=players.map((p,_)=>{
+    const idx=t.players.indexOf(p);
+    const isStart=S.starters.includes(idx);
+    const isBench=S.bench.includes(idx);
+    return`<div class="pr${isStart?' start':isBench?' bench':''}">
+      <span class="pr-num">${p.no}</span>
+      <div class="pr-pos pos-${p.pos.toLowerCase()}">${p.pos}</div>
+      <div class="pr-info">
+        <div class="pr-name">${p.nat} ${p.n}</div>
+        <div class="pr-nat">${p.pos} · Rating ${p.r}</div>
+      </div>
+      <span class="pr-rat ${p.r>=85?'rat-hi':p.r>=78?'rat-md':'rat-lo'}">${p.r}</span>
+      <div class="pr-btns">
+        <button class="pr-btn start-btn${isStart?' on':''}" onclick="toggleStart(${idx},event)">${isStart?'✓ Start':'Start'}</button>
+        <button class="pr-btn bench-btn${isBench?' on':''}" onclick="toggleBench(${idx},event)">${isBench?'✓ Bench':'Bench'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleStart(idx,e){
+  e.stopPropagation();
+  if(S.starters.includes(idx)){
+    S.starters=S.starters.filter(i=>i!==idx);
+  } else {
+    if(S.starters.length>=11){toast('Starting XI is full (11 players)','err');return;}
+    S.starters.push(idx);
+    S.bench=S.bench.filter(i=>i!==idx);
+  }
+  renderPlayerList(); renderPitch(); renderBenchList(); updateSquadCount();
+}
+function toggleBench(idx,e){
+  e.stopPropagation();
+  if(S.bench.includes(idx)){
+    S.bench=S.bench.filter(i=>i!==idx);
+  } else {
+    if(S.bench.length>=7){toast('Bench is full (7 max)','err');return;}
+    S.bench.push(idx);
+    S.starters=S.starters.filter(i=>i!==idx);
+  }
+  renderPlayerList(); renderPitch(); renderBenchList(); updateSquadCount();
+}
+
+function updateSquadCount(){
+  const el=document.getElementById('squad-count');
+  if(el) el.textContent=`${S.starters.length}/11 starters · ${S.bench.length}/7 bench`;
+  const val=document.getElementById('sq-val');
+  if(val){
+    if(!S.team) val.textContent='Select a club first.';
+    else if(S.starters.length<11) val.textContent=`Select ${11-S.starters.length} more starter${11-S.starters.length!==1?'s':''}.`;
+    else val.textContent='✓ Starting XI complete. Ready to confirm.';
+  }
+}
+
+function renderPitch(){
+  const el=document.getElementById('pitch-viz');
+  if(!el)return;
+  if(!S.team){el.innerHTML='<div style="text-align:center;color:var(--text3);font-size:11px;padding:40px 0">Pick a club and assign players</div>';return;}
+  const t=TEAMS.find(x=>x.id===S.team);
+  const gks=S.starters.filter(i=>t.players[i].pos==='GK');
+  const defs=S.starters.filter(i=>['CB','RB','LB'].includes(t.players[i].pos));
+  const mids=S.starters.filter(i=>['DM','CM','AM'].includes(t.players[i].pos));
+  const fwds=S.starters.filter(i=>['LW','RW','ST'].includes(t.players[i].pos));
+  const slotH=(idxArr,label,count)=>{
+    const slots=[];
+    for(let i=0;i<count;i++){
+      const pidx=idxArr[i];
+      if(pidx!==undefined){
+        const p=t.players[pidx];
+        slots.push(`<div class="ps filled" title="${p.n} (${p.pos})"><span class="ps-ico">${p.nat}</span><span class="ps-nm">${p.n.split(' ').pop()}</span></div>`);
+      } else {
+        slots.push(`<div class="ps"><span class="ps-ico" style="font-size:9px;color:var(--text3)">${label}</span></div>`);
+      }
+    }
+    return`<div class="pitch-row">${slots.join('')}</div>`;
+  };
+  el.innerHTML=slotH(fwds,'FWD',3)+slotH(mids,'MID',3)+slotH(defs,'DEF',4)+slotH(gks,'GK',1);
+}
+
+function renderBenchList(){
+  const el=document.getElementById('bench-list');
+  if(!el)return;
+  if(!S.team||!S.bench.length){el.innerHTML='<div style="font-size:11px;color:var(--text3)">No bench players selected</div>';return;}
+  const t=TEAMS.find(x=>x.id===S.team);
+  el.innerHTML=S.bench.map(idx=>{
+    const p=t.players[idx];
+    return`<div style="display:flex;align-items:center;gap:7px;font-size:11px;padding:4px 0;border-bottom:1px solid var(--border)">
+      <div class="pr-pos pos-${p.pos.toLowerCase()}" style="font-size:8px;width:24px;height:24px">${p.pos}</div>
+      <span style="color:var(--text2);font-weight:700">${p.n}</span>
+      <span style="color:var(--text3);margin-left:auto;font-family:var(--mono)">${p.r}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderSquad(){
+  renderTeamList();
+  renderPlayerList();
+  renderPitch();
+  renderBenchList();
+  updateSquadCount();
+}
+function clearSquad(){S.starters=[];S.bench=[];renderPlayerList();renderPitch();renderBenchList();updateSquadCount();}
+function confirmSquad(){
+  if(!S.team){toast('Select a club first','err');return;}
+  if(S.starters.length<11){toast(`Need ${11-S.starters.length} more starters`,'err');return;}
+  toast('Squad confirmed! Ready to play.','ok');
+  setTimeout(()=>goPage('lobby'),1000);
+}
+
+// ── PREDICTIONS PAGE ──
+function renderPredict(){
+  const el=document.getElementById('predict-matches');
+  const T=TEAMS.reduce((a,t)=>{a[t.id]=t;return a},{});
+  const open=S.matches.filter(m=>m.status!=='done');
+  el.innerHTML=open.map(m=>{
+    const t1=T[m.t1],t2=T[m.t2];
+    const odds=calcOdds(t1.players?.reduce((a,p)=>a+p.r,0)/(t1.players?.length||1)||81,t2.players?.reduce((a,p)=>a+p.r,0)/(t2.players?.length||1)||81);
+    return`<div class="card" style="cursor:pointer" onclick="openMatchDetail('${m.id}')">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <span style="font-size:12px;font-weight:700;color:var(--text)">${t1.badge} ${t1.name} vs ${t2.badge} ${t2.name}</span>
+        <span class="chip ${m.status==='live'?'ch-live':'ch-open'}">${m.status==='live'?'LIVE':'OPEN'}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+        <div class="odd-card"><div class="odd-l">${m.p1.split(' ')[0]}</div><div class="odd-v">${odds.h}x</div></div>
+        <div class="odd-card"><div class="odd-l">Draw</div><div class="odd-v">${odds.d}x</div></div>
+        <div class="odd-card"><div class="odd-l">${m.p2.split(' ')[0]}</div><div class="odd-v">${odds.a}x</div></div>
+      </div>
+      <div style="font-size:10px;color:var(--text3);margin-top:10px;font-family:var(--mono)">Min KSh 20 · Pool: KSh ${(m.pot+m.predPool).toLocaleString()} · Tap to predict</div>
+    </div>`;
+  }).join('');
+  const ph=document.getElementById('pred-history');
+  ph.innerHTML=S.preds.length?S.preds.map((p,i)=>`
+    <div class="lb-row">
+      <span style="font-size:11px;color:var(--text3)">${i+1}</span>
+      <span style="font-size:12px;color:var(--text2)">${p.match}</span>
+      <span style="font-size:11px;color:var(--text3)">${p.sel}</span>
+      <span style="font-family:var(--mono);font-size:11px">KSh ${p.stake}</span>
+      <span class="chip ${p.status==='won'?'ch-open':p.status==='lost'?'ch-live':'ch-done'}">${p.status}</span>
+    </div>`).join(''):'<div style="padding:16px;font-size:12px;color:var(--text3)">No predictions placed yet.</div>';
+}
+
+// ── LIVE TV ──
+const TV_MATCHES=[
+  {id:'tv1',home:'Arsenal',away:'Man City',hs:1,as:2,comp:'epl',minute:"67'",ch:'Sky Sports',url:'https://www.premierleague.com/broadcast-schedules',live:true},
+  {id:'tv2',home:'Liverpool',away:'Tottenham',hs:3,as:1,comp:'epl',minute:"82'",ch:'Sky Sports',url:'https://www.premierleague.com/broadcast-schedules',live:true},
+  {id:'tv3',home:'Chelsea',away:'Man United',hs:0,as:0,comp:'epl',minute:"45+2'",ch:'BT Sport',url:'https://www.premierleague.com/broadcast-schedules',live:true},
+  {id:'tv4',home:'Real Madrid',away:'Barcelona',hs:2,as:1,comp:'ucl',minute:"71'",ch:'beIN Sports',url:'https://www.uefa.com/uefachampionsleague/broadcast-partners/',live:true},
+  {id:'tv5',home:'Man City',away:'Bayern',hs:1,as:0,comp:'ucl',minute:"34'",ch:'SuperSport',url:'https://www.uefa.com/uefachampionsleague/broadcast-partners/',live:true},
+  {id:'tv6',home:'Tottenham',away:'Aston Villa',hs:null,as:null,comp:'epl',minute:'20:00',ch:'Sky Sports',url:'https://www.premierleague.com/broadcast-schedules',live:false},
+  {id:'tv7',home:'Arsenal',away:'Newcastle',hs:null,as:null,comp:'epl',minute:'17:30',ch:'BT Sport',url:'https://www.premierleague.com/broadcast-schedules',live:false},
+  {id:'tv8',home:'PSG',away:'Dortmund',hs:null,as:null,comp:'ucl',minute:'21:00',ch:'beIN Sports',url:'https://www.uefa.com/uefachampionsleague/broadcast-partners/',live:false},
+];
+
+function filterTV(f,el){
+  S.tvFilter=f;
+  document.querySelectorAll('#page-live .tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  renderTV();
+}
+function renderTV(){
+  const el=document.getElementById('tv-grid');
+  const list=TV_MATCHES.filter(m=>S.tvFilter==='all'||m.comp===S.tvFilter);
+  el.innerHTML=list.map(m=>`
+    <div class="tv-card" onclick="window.open('${m.url}','_blank')">
+      <div class="tv-thumb">
+        <div class="tv-thumb-bg"></div>
+        <div class="tv-teams">
+          <span style="font-size:13px;font-weight:700;color:rgba(255,255,255,.85)">${m.home}</span>
+          ${m.live?`<div class="tv-score">${m.hs} – ${m.as}</div>`:`<div style="font-family:var(--display);font-size:16px;color:var(--accent);font-weight:700">VS</div>`}
+          <span style="font-size:13px;font-weight:700;color:rgba(255,255,255,.85)">${m.away}</span>
+        </div>
+        <div class="tv-play"><span class="tv-play-ico">▶</span></div>
+      </div>
+      <div class="tv-body">
+        <div class="tv-title">${m.home} vs ${m.away}</div>
+        <div class="tv-meta">
+          <span class="chip ${m.comp==='epl'?'ch-epl':'ch-ucl'}">${m.comp==='epl'?'Premier League':'Champions League'}</span>
+          ${m.live?`<span class="chip ch-live"><span class="dot-live"></span>${m.minute}</span>`:`<span style="font-family:var(--mono);font-size:10px;color:var(--text3)">${m.minute}</span>`}
+          <span style="font-size:10px;color:var(--text3)">${m.ch}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ── WALLET ──
+function renderWallet(){
+  const el=document.getElementById('tx-list');
+  if(!el)return;
+  el.innerHTML=S.txns.map(t=>`
+    <div class="tx-row">
+      <div class="tx-ico ${t.type==='in'?'tx-in':'tx-out'}">${t.type==='in'?'↑':'↓'}</div>
+      <div><div class="tx-d">${t.desc}</div><div class="tx-t">${t.time}</div></div>
+      <div class="tx-a ${t.type==='in'?'pos-amt':'neg-amt'}">${t.type==='in'?'+':'−'}KSh ${t.amt}</div>
+      <div class="tx-b">KSh ${t.bal.toLocaleString()}</div>
+    </div>`).join('');
+}
+function doDeposit(){
+  const amt=parseFloat(document.getElementById('dep-amt')?.value)||0;
+  if(amt<10){toast('Minimum deposit KSh 10','err');return;}
+  setBalance(S.balance+amt);
+  S.txns.unshift({desc:'Top up via M-Pesa',type:'in',amt,bal:S.balance,time:'Just now'});
+  closeMod('dep-mod');toast(`KSh ${amt} deposited ✓`,'ok');renderWallet();
+}
+function doWithdraw(){
+  const amt=parseFloat(document.getElementById('wd-amt')?.value)||0;
+  if(amt<50){toast('Minimum withdrawal KSh 50','err');return;}
+  if(amt>S.balance){toast('Insufficient balance','err');return;}
+  setBalance(S.balance-amt);
+  S.txns.unshift({desc:'Withdrawal to M-Pesa',type:'out',amt,bal:S.balance,time:'Just now'});
+  closeMod('wd-mod');toast(`KSh ${amt} withdrawal initiated ✓`,'ok');renderWallet();
+}
+
+// ── REF ──
+function renderRef(){
+  const el=document.getElementById('ref-list');
+  if(!el)return;
+  el.innerHTML=S.refs.map(r=>`
+    <div style="display:grid;grid-template-columns:28px 1fr 70px 80px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)">
+      <div style="width:26px;height:26px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--text3)">${r.name.split(' ').map(w=>w[0]).join('')}</div>
+      <div><div style="font-size:12px;font-weight:700;color:var(--text)">${r.name}</div><div style="font-size:10px;color:var(--text3)">${r.joined}</div></div>
+      <span class="chip ${r.status==='Active'?'ch-open':'ch-done'}">${r.status}</span>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--accent)">+KSh ${r.earned}</span>
+    </div>`).join('');
+}
+function copyRef(){navigator.clipboard?.writeText('https://pitchking.co.ke/join?ref=JKAR-2847');toast('Link copied to clipboard','ok');}
+function shareWA(){window.open(`https://wa.me/?text=${encodeURIComponent('Join PitchKing — EPL Fantasy Battles! 🏆⚽\nUse my code JKAR-2847 for a bonus.\nhttps://pitchking.co.ke/join?ref=JKAR-2847')}`);}
+
+// ── LEADERBOARD ──
+function lbTab(tab,el){
+  document.querySelectorAll('#page-leaderboard .tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  renderLB(tab);
+}
+function renderLB(tab){
+  const el=document.getElementById('lb-list');
+  if(!el)return;
+  const data=S.lb.weekly;
+  el.innerHTML=data.map((p,i)=>{
+    const rc=i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const pct=Math.round(p.w/(p.w+p.l)*100);
+    return`<div class="lb-row">
+      <span class="lb-rank ${rc}">${i+1}</span>
+      <div class="lb-av"><div class="lba" style="background:${p.bg}22;border:1px solid ${p.bg}44;color:${p.bg}">${p.av}</div><span class="lb-n">${p.n}</span></div>
+      <span class="lb-m" style="color:var(--accent)">KSh ${p.earn.toLocaleString()}</span>
+      <span class="lb-m">${p.w}W / ${p.l}L</span>
+      <span class="chip ${pct>=50?'ch-open':'ch-live'}">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+// ── ADMIN ──
+function adminTab(tab,el){
+  document.querySelectorAll('#page-admin .tabs .tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  ['matches','users','finance','settings'].forEach(t=>{const d=document.getElementById('admin-'+t);if(d)d.style.display=t===tab?'block':'none';});
+}
+function renderAdmin(){
+  const mb=document.getElementById('admin-m-body');
+  if(mb) mb.innerHTML=S.adminMatches.map(m=>`<tr>
+    <td style="font-family:var(--mono);color:var(--text3)">${m.id}</td>
+    <td style="color:var(--text);font-weight:700">${m.p1} vs ${m.p2}</td>
+    <td style="font-family:var(--mono);color:var(--accent)">KSh ${m.pot}</td>
+    <td style="font-family:var(--mono);color:var(--accent)">KSh ${m.pred}</td>
+    <td><span class="chip ${m.status==='live'?'ch-live':m.status==='open'?'ch-open':'ch-done'}">${m.status.toUpperCase()}</span></td>
+    <td><button class="a-btn" onclick="toast('Viewing ${m.id}','info')">View</button><button class="a-btn danger" onclick="toast('${m.id} cancelled','err')">Cancel</button></td>
+  </tr>`).join('');
+  const ub=document.getElementById('admin-u-body');
+  if(ub) ub.innerHTML=S.adminUsers.map(u=>`<tr>
+    <td style="color:var(--text);font-weight:700">${u.n}</td>
+    <td style="font-family:var(--mono);color:var(--text2)">${u.ph}</td>
+    <td style="font-family:var(--mono);color:var(--emerald)">KSh ${u.bal.toLocaleString()}</td>
+    <td style="color:var(--text3)">${u.m}</td>
+    <td style="color:var(--text3)">${u.joined}</td>
+    <td><button class="a-btn ok" onclick="toast('Balance updated','ok')">Edit</button><button class="a-btn danger" onclick="toast('User suspended','err')">Suspend</button></td>
+  </tr>`).join('');
+}
+function createMatch(){
+  if(S.balance<10){toast('Need KSh 10 for entry fee','err');return;}
+  setBalance(S.balance-10);
+  const id='#'+Math.floor(1200+Math.random()*100);
+  S.matches.unshift({id,p1:'James Kariuki',p2:'Waiting...',t1:'mci',t2:'ars',pot:10,predPool:0,status:'open',timer:''});
+  S.txns.unshift({desc:`Entry fee — Match ${id}`,type:'out',amt:10,bal:S.balance,time:'Just now'});
+  closeMod('create-mod');
+  toast(`Match ${id} created. KSh 10 entry fee paid. ✓`,'ok');
+  renderLobby();
+}
+
+// ── INIT ──
+renderLobby();
+
+
+// ══════════════════════════════════════════
+//  EXTENDED ADMIN PANEL
+// ══════════════════════════════════════════
+
+// Override the admin page HTML with full content
+function buildAdminPage() {
+  const pg = document.getElementById('page-admin');
+  if (!pg) return;
+  pg.innerHTML = `
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+    <div>
+      <div class="sh" style="margin-bottom:2px">Admin Panel</div>
+      <div style="font-size:12px;color:var(--text2)">Full platform control — matches, users, finances, settings</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="chip ch-open">Owner View</span>
+      <button class="btn sm" onclick="adminRefresh()">↻ Refresh</button>
+      <button class="btn sm gold" onclick="openMod('admin-withdraw-mod')">Withdraw My Cut</button>
+    </div>
+  </div>
+
+  <!-- Top Stats -->
+  <div class="g4" style="margin-bottom:20px">
+    <div class="a-stat" style="--a-line:var(--accent)">
+      <div class="a-sl">My Commission (20%)</div>
+      <div class="a-sv" id="admin-com">KSh 8,420</div>
+      <div class="a-ss">↑ +KSh 640 today</div>
+    </div>
+    <div class="a-stat" style="--a-line:var(--emerald)">
+      <div class="a-sl">Registered Users</div>
+      <div class="a-sv" id="admin-users-count">1,284</div>
+      <div class="a-ss">↑ +23 today</div>
+    </div>
+    <div class="a-stat" style="--a-line:var(--sky)">
+      <div class="a-sl">Active Matches Now</div>
+      <div class="a-sv" id="admin-active">3</div>
+      <div class="a-ss">12 completed today</div>
+    </div>
+    <div class="a-stat" style="--a-line:var(--crimson)">
+      <div class="a-sl">Predictions Volume</div>
+      <div class="a-sv">KSh 14,700</div>
+      <div class="a-ss">147 predictions today</div>
+    </div>
+  </div>
+
+  <!-- Revenue summary bar -->
+  <div class="card" style="margin-bottom:18px;padding:14px 18px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-items:center">
+      <div>
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:4px">Total Platform Revenue</div>
+        <div style="font-family:var(--mono);font-size:20px;color:var(--accent);font-weight:500">KSh 42,100</div>
+      </div>
+      <div>
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:4px">Match Entry Fees</div>
+        <div style="font-family:var(--mono);font-size:16px;color:var(--text)">KSh 25,600</div>
+      </div>
+      <div>
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:4px">Prediction Pool Revenue</div>
+        <div style="font-family:var(--mono);font-size:16px;color:var(--text)">KSh 14,700</div>
+      </div>
+      <div>
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:4px">Referral Payouts</div>
+        <div style="font-family:var(--mono);font-size:16px;color:var(--text)">KSh 1,800</div>
+      </div>
+      <div>
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:4px">Pending Withdrawals</div>
+        <div style="font-family:var(--mono);font-size:16px;color:#e07070">KSh 3,200</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs admin-tabs">
+    <button class="tab on" onclick="adminTab2('matches',this)">Matches</button>
+    <button class="tab" onclick="adminTab2('users',this)">Users</button>
+    <button class="tab" onclick="adminTab2('predictions',this)">Predictions</button>
+    <button class="tab" onclick="adminTab2('withdrawals',this)">Withdrawals</button>
+    <button class="tab" onclick="adminTab2('referrals',this)">Referrals</button>
+    <button class="tab" onclick="adminTab2('finance',this)">Finance</button>
+    <button class="tab" onclick="adminTab2('settings',this)">Settings</button>
+  </div>
+
+  <!-- MATCHES TAB -->
+  <div id="atab-matches">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <span style="font-size:11px;color:var(--text3)">Filter:</span>
+      <button class="btn sm" onclick="adminFilterMatch('all',this)" style="background:var(--surface2)">All</button>
+      <button class="btn sm" onclick="adminFilterMatch('live',this)">Live</button>
+      <button class="btn sm" onclick="adminFilterMatch('open',this)">Open</button>
+      <button class="btn sm" onclick="adminFilterMatch('done',this)">Completed</button>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr>
+          <th>ID</th><th>Player 1</th><th>Player 2</th>
+          <th>Entry Pool</th><th>Pred. Pool</th><th>Total</th>
+          <th>Winner Cut (80%)</th><th>Platform (20%)</th>
+          <th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="admin-m2-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- USERS TAB -->
+  <div id="atab-users" style="display:none">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <input class="inp" style="flex:1;max-width:240px;padding:7px 12px" placeholder="Search by name or phone..." oninput="adminSearchUser(this.value)">
+      <button class="btn sm gold" onclick="openMod('add-user-mod')">+ Add User</button>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr>
+          <th>Name</th><th>Phone</th><th>Balance</th>
+          <th>Matches</th><th>Predictions</th><th>Referrals</th>
+          <th>Joined</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="admin-u2-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PREDICTIONS TAB -->
+  <div id="atab-predictions" style="display:none">
+    <div class="card" style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr>
+          <th>User</th><th>Match</th><th>Pick</th>
+          <th>Amount</th><th>Odds</th><th>Potential Win</th>
+          <th>Placed</th><th>Status</th>
+        </tr></thead>
+        <tbody id="admin-pred-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- WITHDRAWALS TAB -->
+  <div id="atab-withdrawals" style="display:none">
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <div class="stat" style="--stat-line:#e07070;--stat-col:#e07070;flex:1;min-width:130px">
+        <div class="stat-l">Pending</div><div class="stat-v">KSh 3,200</div><div class="stat-s">4 requests</div>
+      </div>
+      <div class="stat" style="--stat-line:var(--emerald);--stat-col:var(--emerald);flex:1;min-width:130px">
+        <div class="stat-l">Approved Today</div><div class="stat-v">KSh 8,500</div><div class="stat-s">11 requests</div>
+      </div>
+      <div class="stat" style="--stat-line:var(--accent);--stat-col:var(--accent);flex:1;min-width:130px">
+        <div class="stat-l">Total Paid Out</div><div class="stat-v">KSh 94,200</div><div class="stat-s">All time</div>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr>
+          <th>User</th><th>Phone (M-Pesa)</th><th>Amount</th>
+          <th>Requested</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="admin-wd-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REFERRALS TAB -->
+  <div id="atab-referrals" style="display:none">
+    <div class="g2" style="margin-bottom:14px">
+      <div class="card2">
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:8px">Top Referrers</div>
+        <div id="top-referrers"></div>
+      </div>
+      <div class="card2">
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:8px">Programme Stats</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Total referrals made</span><span style="font-family:var(--mono);color:var(--accent)">284</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Active referrals</span><span style="font-family:var(--mono);color:var(--emerald)">198</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Referral rewards paid</span><span style="font-family:var(--mono);color:var(--accent)">KSh 9,900</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Pending rewards</span><span style="font-family:var(--mono);color:#e07070">KSh 2,150</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Avg. new users/day via ref</span><span style="font-family:var(--mono);color:var(--text)">4.2</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>Referrer</th><th>Referred User</th><th>Code Used</th><th>Status</th><th>Reward</th><th>Date</th></tr></thead>
+        <tbody id="admin-ref-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FINANCE TAB -->
+  <div id="atab-finance" style="display:none">
+    <div class="g2" style="margin-bottom:16px">
+      <div class="card2">
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:10px">Admin Wallet</div>
+        <div style="font-family:var(--mono);font-size:30px;color:var(--accent);margin-bottom:6px">KSh 8,420</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:14px">Your 20% cut from all match and prediction pools</div>
+        <button class="btn gold full" onclick="openMod('admin-withdraw-mod')">↓ Withdraw to M-Pesa</button>
+      </div>
+      <div class="card2">
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:10px">Revenue Breakdown</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">Match entry commissions</span><span style="font-family:var(--mono);color:var(--accent)">KSh 5,200</span></div>
+            <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden"><div style="width:62%;height:100%;background:var(--accent);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">Prediction pool commissions</span><span style="font-family:var(--mono);color:var(--accent)">KSh 2,940</span></div>
+            <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden"><div style="width:35%;height:100%;background:var(--accent);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">Referral fee contributions</span><span style="font-family:var(--mono);color:var(--accent)">KSh 280</span></div>
+            <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden"><div style="width:3%;height:100%;background:var(--accent);border-radius:2px"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:12px;letter-spacing:.3px">Admin Transaction History</div>
+      <div class="tx-row" style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding-bottom:6px;border-bottom:1px solid var(--border);font-weight:700"><span></span><span>Description</span><span>Amount</span><span>Balance</span></div>
+      <div id="admin-tx-list"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div id="atab-settings" style="display:none">
+    <div class="g2" style="gap:16px">
+      <div class="card2">
+        <div class="ct" style="margin-bottom:16px;font-size:14px">Platform Controls</div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;color:var(--text);font-weight:500">Allow new registrations</div><div style="font-size:11px;color:var(--text3);margin-top:1px">New users can sign up</div></div>
+            <div class="tog" onclick="this.querySelector('.tog-t').classList.toggle('on')"><div class="tog-t on"><div class="tog-k"></div></div></div>
+          </div>
+          <div style="height:1px;background:var(--border)"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;color:var(--text);font-weight:500">Fan predictions</div><div style="font-size:11px;color:var(--text3);margin-top:1px">Fans can predict on matches</div></div>
+            <div class="tog" onclick="this.querySelector('.tog-t').classList.toggle('on')"><div class="tog-t on"><div class="tog-k"></div></div></div>
+          </div>
+          <div style="height:1px;background:var(--border)"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;color:var(--text);font-weight:500">Referral programme</div><div style="font-size:11px;color:var(--text3);margin-top:1px">Users earn rewards for referrals</div></div>
+            <div class="tog" onclick="this.querySelector('.tog-t').classList.toggle('on')"><div class="tog-t on"><div class="tog-k"></div></div></div>
+          </div>
+          <div style="height:1px;background:var(--border)"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;color:var(--text);font-weight:500">Live match streams</div><div style="font-size:11px;color:var(--text3);margin-top:1px">Show live TV section</div></div>
+            <div class="tog" onclick="this.querySelector('.tog-t').classList.toggle('on')"><div class="tog-t on"><div class="tog-k"></div></div></div>
+          </div>
+          <div style="height:1px;background:var(--border)"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;color:var(--text);font-weight:500">Maintenance mode</div><div style="font-size:11px;color:var(--text3);margin-top:1px">Locks the app for all users</div></div>
+            <div class="tog" onclick="this.querySelector('.tog-t').classList.toggle('on')"><div class="tog-t"><div class="tog-k"></div></div></div>
+          </div>
+          <div style="height:1px;background:var(--border)"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;color:var(--text);font-weight:500">Auto-settle matches</div><div style="font-size:11px;color:var(--text3);margin-top:1px">Automatically distribute winnings</div></div>
+            <div class="tog" onclick="this.querySelector('.tog-t').classList.toggle('on')"><div class="tog-t on"><div class="tog-k"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card2">
+          <div class="ct" style="margin-bottom:14px;font-size:14px">Fee Configuration</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="inp-g"><label class="inp-l">Entry fee per player (KSh)</label><input class="inp" type="number" value="10"></div>
+            <div class="inp-g"><label class="inp-l">Platform commission (%)</label><input class="inp" type="number" value="20"></div>
+            <div class="inp-g"><label class="inp-l">Min prediction amount (KSh)</label><input class="inp" type="number" value="20"></div>
+            <div class="inp-g"><label class="inp-l">Max prediction per match (KSh)</label><input class="inp" type="number" value="10000"></div>
+            <div class="inp-g"><label class="inp-l">Referral reward (KSh)</label><input class="inp" type="number" value="50"></div>
+            <div class="inp-g"><label class="inp-l">Min withdrawal (KSh)</label><input class="inp" type="number" value="50"></div>
+            <button class="btn gold sm" onclick="toast('Settings saved successfully','ok')">Save All Settings</button>
+          </div>
+        </div>
+        <div class="card2">
+          <div class="ct" style="margin-bottom:14px;font-size:14px">Notifications</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="inp-g"><label class="inp-l">Broadcast Message to All Users</label><textarea class="inp" rows="3" placeholder="Type a message to send to all users via SMS/push notification..."></textarea></div>
+            <button class="btn green sm" onclick="toast('Message broadcast sent to 1,284 users','ok')">📢 Send Broadcast</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  `;
+
+  // populate tables
+  adminPopulateTables();
+}
+
+function adminTab2(tab, el) {
+  document.querySelectorAll('.admin-tabs .tab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  const tabs = ['matches','users','predictions','withdrawals','referrals','finance','settings'];
+  tabs.forEach(t => {
+    const d = document.getElementById('atab-' + t);
+    if (d) d.style.display = t === tab ? 'block' : 'none';
+  });
+}
+
+function adminPopulateTables() {
+  // Matches
+  const mb = document.getElementById('admin-m2-body');
+  if (mb) {
+    mb.innerHTML = S.adminMatches.map(m => {
+      const total = m.pot + m.pred;
+      const winCut = Math.floor(total * 0.8);
+      const platCut = total - winCut;
+      return `<tr>
+        <td style="font-family:var(--mono);color:var(--text3)">${m.id}</td>
+        <td style="font-weight:700;color:var(--text)">${m.p1}</td>
+        <td style="font-weight:700;color:var(--text)">${m.p2}</td>
+        <td style="font-family:var(--mono);color:var(--accent)">KSh ${m.pot}</td>
+        <td style="font-family:var(--mono);color:var(--accent)">KSh ${m.pred}</td>
+        <td style="font-family:var(--mono);color:var(--text);font-weight:700">KSh ${total}</td>
+        <td style="font-family:var(--mono);color:var(--emerald)">KSh ${winCut}</td>
+        <td style="font-family:var(--mono);color:var(--accent)">KSh ${platCut}</td>
+        <td><span class="chip ${m.status==='live'?'ch-live':m.status==='open'?'ch-open':'ch-done'}">${m.status.toUpperCase()}</span></td>
+        <td>
+          <button class="a-btn" onclick="toast('Viewing ${m.id}','info')">View</button>
+          ${m.status !== 'done' ? `<button class="a-btn ok" onclick="toast('${m.id} settled manually','ok')">Settle</button>` : ''}
+          ${m.status !== 'done' ? `<button class="a-btn danger" onclick="toast('${m.id} cancelled, refunds issued','err')">Cancel</button>` : ''}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Users
+  const ub = document.getElementById('admin-u2-body');
+  const extUsers = [
+    ...S.adminUsers,
+    {n:'Purity Wangari',ph:'0767 890 123',bal:1800,m:9,joined:'Dec 2023',preds:14,refs:3,status:'active'},
+    {n:'Denis Oloo',ph:'0778 901 234',bal:640,m:6,joined:'Jan 2024',preds:8,refs:1,status:'active'},
+    {n:'Fatuma Hassan',ph:'0789 012 345',bal:0,m:0,joined:'Feb 2024',preds:0,refs:0,status:'pending'},
+  ];
+  if (ub) {
+    ub.innerHTML = extUsers.map(u => `<tr>
+      <td style="font-weight:700;color:var(--text)">${u.n}</td>
+      <td style="font-family:var(--mono);color:var(--text2)">${u.ph}</td>
+      <td style="font-family:var(--mono);color:var(--emerald)">KSh ${(u.bal||0).toLocaleString()}</td>
+      <td style="color:var(--text3)">${u.m}</td>
+      <td style="color:var(--text3)">${u.preds||Math.floor(Math.random()*12)}</td>
+      <td style="color:var(--text3)">${u.refs||Math.floor(Math.random()*5)}</td>
+      <td style="color:var(--text3)">${u.joined}</td>
+      <td><span class="chip ${(u.status||'active')==='active'?'ch-open':'ch-done'}">${(u.status||'ACTIVE').toUpperCase()}</span></td>
+      <td>
+        <button class="a-btn ok" onclick="toast('Opening ${u.n} profile','info')">View</button>
+        <button class="a-btn" onclick="toast('Editing balance for ${u.n}','info')">Edit Balance</button>
+        <button class="a-btn danger" onclick="toast('${u.n} suspended','err')">Suspend</button>
+      </td>
+    </tr>`).join('');
+  }
+
+  // Predictions
+  const pb = document.getElementById('admin-pred-body');
+  const predData = [
+    {user:'Alex Mutua',match:'Man City vs Liverpool',pick:'Man City',amt:500,odds:2.1,time:'14:32',status:'pending'},
+    {user:'Grace Njeri',match:'Arsenal vs Spurs',pick:'Draw',amt:200,odds:3.8,time:'14:28',status:'pending'},
+    {user:'Brian Mwangi',match:'Man City vs Liverpool',pick:'Liverpool',amt:150,odds:1.9,time:'14:20',status:'pending'},
+    {user:'Kevin Otieno',match:'Chelsea vs Man Utd',pick:'Chelsea',amt:50,odds:1.8,time:'13:50',status:'settled'},
+    {user:'Purity Wangari',match:'Chelsea vs Man Utd',pick:'Man Utd',amt:300,odds:2.4,time:'13:45',status:'lost'},
+    {user:'Denis Oloo',match:'Newcastle vs Aston Villa',pick:'Newcastle',amt:100,odds:2.0,time:'12:30',status:'won'},
+  ];
+  if (pb) {
+    pb.innerHTML = predData.map(p => `<tr>
+      <td style="font-weight:700;color:var(--text)">${p.user}</td>
+      <td style="color:var(--text2)">${p.match}</td>
+      <td style="color:var(--text2)">${p.pick}</td>
+      <td style="font-family:var(--mono);color:var(--accent)">KSh ${p.amt}</td>
+      <td style="font-family:var(--mono);color:var(--text2)">${p.odds}x</td>
+      <td style="font-family:var(--mono);color:var(--emerald)">KSh ${Math.round(p.amt*p.odds)}</td>
+      <td style="color:var(--text3);font-family:var(--mono)">${p.time}</td>
+      <td><span class="chip ${p.status==='won'?'ch-open':p.status==='lost'?'ch-live':p.status==='settled'?'ch-done':'ch-epl'}">${p.status.toUpperCase()}</span></td>
+    </tr>`).join('');
+  }
+
+  // Withdrawals
+  const wb = document.getElementById('admin-wd-body');
+  const wdData = [
+    {user:'James Kariuki',ph:'0712 345 678',amt:500,time:'15:02',status:'pending'},
+    {user:'Grace Njeri',ph:'0734 567 890',amt:1200,time:'14:55',status:'pending'},
+    {user:'Alex Mutua',ph:'0745 678 901',amt:800,time:'14:40',status:'pending'},
+    {user:'Brian Mwangi',ph:'0723 456 789',amt:700,time:'14:10',status:'pending'},
+    {user:'Purity Wangari',ph:'0767 890 123',amt:300,time:'13:00',status:'approved'},
+    {user:'Denis Oloo',ph:'0778 901 234',amt:200,time:'12:30',status:'approved'},
+  ];
+  if (wb) {
+    wb.innerHTML = wdData.map(w => `<tr>
+      <td style="font-weight:700;color:var(--text)">${w.user}</td>
+      <td style="font-family:var(--mono);color:var(--text2)">${w.ph}</td>
+      <td style="font-family:var(--mono);color:var(--accent);font-weight:700">KSh ${w.amt}</td>
+      <td style="color:var(--text3);font-family:var(--mono)">${w.time}</td>
+      <td><span class="chip ${w.status==='approved'?'ch-open':'ch-ucl'}">${w.status.toUpperCase()}</span></td>
+      <td>
+        ${w.status==='pending'?`
+          <button class="a-btn ok" onclick="this.closest('tr').querySelector('.chip').className='chip ch-open';this.closest('tr').querySelector('.chip').textContent='APPROVED';this.parentNode.innerHTML='<span style=\\'font-size:11px;color:var(--emerald)\\'>✓ Paid via M-Pesa</span>';toast('KSh ${w.amt} sent to ${w.user}','ok')">Approve & Pay</button>
+          <button class="a-btn danger" onclick="toast('Withdrawal declined for ${w.user}','err')">Decline</button>
+        `:'<span style="font-size:11px;color:var(--emerald)">✓ Paid via M-Pesa</span>'}
+      </td>
+    </tr>`).join('');
+  }
+
+  // Referrals admin
+  const rb = document.getElementById('admin-ref-body');
+  const refData = [
+    {referrer:'James Kariuki',referred:'Brian Mwangi',code:'JKAR-2847',status:'active',reward:50,date:'Jan 14'},
+    {referrer:'James Kariuki',referred:'Grace Njeri',code:'JKAR-2847',status:'active',reward:50,date:'Jan 16'},
+    {referrer:'Alex Mutua',referred:'Kevin Otieno',code:'AMUT-1122',status:'active',reward:50,date:'Jan 18'},
+    {referrer:'Grace Njeri',referred:'Purity Wangari',code:'GNJE-5021',status:'active',reward:50,date:'Jan 20'},
+    {referrer:'James Kariuki',referred:'Fatuma Hassan',code:'JKAR-2847',status:'pending',reward:0,date:'Jan 22'},
+    {referrer:'Alex Mutua',referred:'Denis Oloo',code:'AMUT-1122',status:'active',reward:50,date:'Jan 23'},
+  ];
+  if (rb) {
+    rb.innerHTML = refData.map(r => `<tr>
+      <td style="font-weight:700;color:var(--text)">${r.referrer}</td>
+      <td style="color:var(--text2)">${r.referred}</td>
+      <td style="font-family:var(--mono);color:var(--text3)">${r.code}</td>
+      <td><span class="chip ${r.status==='active'?'ch-open':'ch-done'}">${r.status.toUpperCase()}</span></td>
+      <td style="font-family:var(--mono);color:${r.reward?'var(--accent)':'var(--text3)'}">KSh ${r.reward}</td>
+      <td style="color:var(--text3)">${r.date}</td>
+    </tr>`).join('');
+  }
+
+  // Top referrers
+  const tr2 = document.getElementById('top-referrers');
+  if (tr2) {
+    tr2.innerHTML = [
+      {n:'Alex Mutua',refs:18,earned:900},{n:'James Kariuki',refs:12,earned:600},
+      {n:'Grace Njeri',refs:9,earned:450},{n:'Purity Wangari',refs:5,earned:250},
+    ].map((r,i) => `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)">
+      <span style="font-family:var(--display);font-size:16px;color:${i===0?'var(--accent)':i===1?'#aab4be':'var(--text3)'};">${i+1}</span>
+      <span style="flex:1;font-size:12px;font-weight:700;color:var(--text)">${r.n}</span>
+      <span style="font-size:11px;color:var(--text2)">${r.refs} refs</span>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--accent)">KSh ${r.earned}</span>
+    </div>`).join('');
+  }
+
+  // Admin tx
+  const atx = document.getElementById('admin-tx-list');
+  if (atx) {
+    atx.innerHTML = [
+      {desc:'20% cut — Match #1201 settled',type:'in',amt:100,bal:8420,time:'Today 15:10'},
+      {desc:'20% cut — Match #1200 settled',type:'in',amt:96,bal:8320,time:'Today 14:40'},
+      {desc:'20% cut — prediction pool #1201',type:'in',amt:312,bal:8224,time:'Today 14:30'},
+      {desc:'Admin withdrawal to M-Pesa',type:'out',amt:2000,bal:7912,time:'Yesterday 18:00'},
+      {desc:'20% cut — Match #1199 settled',type:'in',amt:140,bal:9912,time:'Yesterday 14:22'},
+    ].map(t => `<div class="tx-row">
+      <div class="tx-ico ${t.type==='in'?'tx-in':'tx-out'}">${t.type==='in'?'↑':'↓'}</div>
+      <div><div class="tx-d">${t.desc}</div><div class="tx-t">${t.time}</div></div>
+      <div class="tx-a ${t.type==='in'?'pos-amt':'neg-amt'}">${t.type==='in'?'+':'−'}KSh ${t.amt}</div>
+      <div class="tx-b">KSh ${t.bal.toLocaleString()}</div>
+    </div>`).join('');
+  }
+}
+
+function adminRefresh() {
+  adminPopulateTables();
+  toast('Admin data refreshed','ok');
+}
+function adminFilterMatch(f, el) {
+  document.querySelectorAll('#atab-matches button').forEach(b => b.style.background = '');
+  el.style.background = 'var(--surface2)';
+  toast('Showing ' + (f==='all'?'all':f) + ' matches','info');
+}
+function adminSearchUser(q) {
+  if (!q) { adminPopulateTables(); return; }
+  const rows = document.querySelectorAll('#admin-u2-body tr');
+  rows.forEach(r => { r.style.display = r.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none'; });
+}
+
+// Override goPage to call buildAdminPage (safe wrapper)
+if (typeof goPage === 'function') {
+  const _origGoPage = goPage;
+  goPage = function(id) {
+    try { _origGoPage(id); } catch(e) { console.error('goPage wrapper error', e); }
+    if (id === 'admin' && typeof buildAdminPage === 'function') {
+      try { buildAdminPage(); } catch(e) { console.error('buildAdminPage error', e); }
+    }
+  };
+} else {
+  console.warn('goPage not defined - skipping override');
+}
+
+</script>
+</body>
+</html>
